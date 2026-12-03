@@ -7,11 +7,9 @@ const header = document.querySelector('[data-page-nav]');
 const progress = header.querySelector('.nav-progress');
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
 const theme = mountTheme();
-const dropdowns = [
-  { root: header.querySelector('.mobile-menu'), trigger: '.mobile-menu-toggle', panel: 'nav' },
-  { root: header.querySelector('.language-switcher'), trigger: '.language-toggle', panel: '.language-menu' },
-].map(({ root, trigger, panel }) => ({ root, trigger: root.querySelector(trigger), panel: root.querySelector(panel) }));
-const languageMenu = dropdowns[1];
+const languageSwitcher = header.querySelector('.language-switcher');
+const languageToggle = languageSwitcher.querySelector('.language-toggle');
+const languageMenu = languageSwitcher.querySelector('.language-menu');
 let frame = 0;
 let ribbon;
 
@@ -27,16 +25,12 @@ function scheduleNavigation() {
   if (!frame) frame = requestAnimationFrame(refreshNavigation);
 }
 
-function setDropdown(root, open, instant = false) {
-  for (const dropdown of dropdowns) {
-    if (dropdown.root !== root && !open) continue;
-    const expanded = dropdown.root === root && open;
-    dropdown.root.dataset.instant = String(instant);
-    dropdown.root.dataset.open = String(expanded);
-    dropdown.trigger.setAttribute('aria-expanded', String(expanded));
-    dropdown.panel.setAttribute('aria-hidden', String(!expanded));
-    dropdown.panel.inert = !expanded;
-  }
+function setLanguageMenu(open, instant = false) {
+  languageSwitcher.dataset.instant = String(instant);
+  languageSwitcher.dataset.open = String(open);
+  languageToggle.setAttribute('aria-expanded', String(open));
+  languageMenu.setAttribute('aria-hidden', String(!open));
+  languageMenu.inert = !open;
 }
 
 function changeLanguage(value, save = false) {
@@ -54,37 +48,48 @@ function mountNavigation() {
   scheduleNavigation();
 }
 
-for (const { root, trigger } of dropdowns) {
-  trigger.addEventListener('click', event => setDropdown(root, root.dataset.open !== 'true', event.detail === 0));
-  root.addEventListener('focusout', event => {
-    if (!root.contains(event.relatedTarget)) setDropdown(root, false);
+function mountPeerTicker(ticker) {
+  if (!ticker || !window.IntersectionObserver) return;
+  const schools = ticker.querySelector('.support-peer-schools');
+  const repeated = schools.cloneNode(true);
+  repeated.setAttribute('aria-hidden', 'true');
+  schools.after(repeated);
+  ticker.classList.add('is-ready');
+  const syncFocus = () => { ticker.tabIndex = preference.matches ? -1 : 0; };
+  syncFocus();
+  preference.addEventListener('change', syncFocus);
+
+  const observer = new IntersectionObserver(([entry]) => {
+    ticker.classList.toggle('is-visible', entry.isIntersecting);
   });
+  observer.observe(ticker);
 }
 
-languageMenu.root.addEventListener('click', event => {
+languageToggle.addEventListener('click', event => {
+  setLanguageMenu(languageSwitcher.dataset.open !== 'true', event.detail === 0);
+});
+languageSwitcher.addEventListener('focusout', event => {
+  if (!languageSwitcher.contains(event.relatedTarget)) setLanguageMenu(false);
+});
+
+languageMenu.addEventListener('click', event => {
   const choice = event.target.closest('[data-language-choice]');
   if (!choice) return;
   changeLanguage(choice.dataset.languageChoice, true);
-  setDropdown(languageMenu.root, false, event.detail === 0);
-  languageMenu.trigger.focus({ preventScroll: true });
+  setLanguageMenu(false, event.detail === 0);
+  languageToggle.focus({ preventScroll: true });
 });
 
-header.addEventListener('click', event => {
-  if (event.target.closest('a[href]')) {
-    for (const { root } of dropdowns) setDropdown(root, false, event.detail === 0);
-  }
-});
 document.addEventListener('pointerdown', event => {
-  for (const { root } of dropdowns) {
-    if (root.dataset.open === 'true' && !root.contains(event.target)) setDropdown(root, false);
+  if (languageSwitcher.dataset.open === 'true' && !languageSwitcher.contains(event.target)) {
+    setLanguageMenu(false);
   }
 });
 document.addEventListener('keydown', event => {
-  const dropdown = dropdowns.find(({ root }) => root.dataset.open === 'true');
-  if (event.key === 'Escape' && dropdown) {
+  if (event.key === 'Escape' && languageSwitcher.dataset.open === 'true') {
     event.preventDefault();
-    setDropdown(dropdown.root, false, true);
-    dropdown.trigger.focus({ preventScroll: true });
+    setLanguageMenu(false, true);
+    languageToggle.focus({ preventScroll: true });
   }
 });
 window.addEventListener('storage', event => {
@@ -105,5 +110,6 @@ window.addEventListener('pageshow', event => {
   }
 });
 document.fonts.ready.then(scheduleNavigation);
+mountPeerTicker(document.querySelector('[data-support-peer-ticker]'));
 changeLanguage(preferredLanguage());
 mountNavigation();

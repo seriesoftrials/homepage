@@ -36,12 +36,13 @@ const html = template
 const story = buildStoryPage(html, intro);
 const header = template.match(/<header class="hero-header" data-page-nav>[\s\S]*?<\/header>/)?.[0];
 if (!header || !supportTemplate.includes("<!-- SUPPORT_SITE_HEADER -->")) {
-  throw new Error("The support page needs the shared homepage navigation.");
+  throw new Error("The support page needs the shared header.");
 }
 const supportHeader = header
   .replace('href="#top"', 'href="/"')
   .replace('aria-label="SERIAL 맨 위로" data-i18n-aria="homeLabel"', 'aria-label="SERIAL 홈으로" data-i18n-aria="supportHomeLabel"')
-  .replaceAll('href="#', 'href="/#');
+  .replace(/^[ \t]*<nav class="hero-nav"[^>]*>[\s\S]*?<\/nav>\r?\n/m, "")
+  .replace(/^[ \t]*<div class="mobile-menu"[^>]*>[\s\S]*?<\/nav>\s*<\/div>\r?\n/m, "");
 const support = supportTemplate.replace("<!-- SUPPORT_SITE_HEADER -->", supportHeader);
 await Promise.all([
   writeFile(resolve(output, "index.html"), html),
