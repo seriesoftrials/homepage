@@ -50,10 +50,13 @@
 .support-cau-logo { display: grid; justify-items: center; align-content: start; gap: 6px; color: var(--body); font-size: 12px; line-height: 1.4; text-align: center; }
 .support-serial { margin-top: 52px; }
 .support-cau-logo { margin: 0 0 20px; }
+.support-peer-examples h2 + p,
 .support-serial h2 + p { margin-top: 12px; }
 .support-peer-schools img,
 .support-cau-logo img { display: block; object-fit: contain; filter: grayscale(1); mix-blend-mode: multiply; }
+.support-cau-logo img { max-width: 100%; height: auto; }
 :root[data-theme="dark"] :is(.support-peer-schools, .support-cau-logo) img { filter: grayscale(1) invert(1); mix-blend-mode: screen; }
+:root[data-theme="dark"] .support-cau-logo img { filter: grayscale(1) invert(1) brightness(1.15); }
 .support-peer-schools[aria-hidden="true"] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .support-peer-ticker.is-ready .support-peer-ticker-viewport { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
@@ -68,8 +71,6 @@
 .support-peer-cases a { text-decoration: underline; text-decoration-color: rgb(var(--ink-rgb) / .25); text-underline-offset: 3px; }
 .support-peer-cases dd { line-height: 1.55; }
 .support-section-body { min-width: 0; }
-.support-section-body .support-amount { margin-bottom: 20px; color: var(--ink); }
-.support-amount strong { font-size: inherit; font-weight: 600; }
 .support-methods { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .support-document dt { margin-bottom: 5px; font-size: inherit; font-weight: 600; line-height: 1.6; }
 .support-section-body .support-note { margin-top: 20px; }
@@ -78,6 +79,7 @@
 .support-card-list--pair { --support-card-columns: 2; }
 .support-section-body p + .support-card-list { margin-top: 16px; }
 .support-card { display: grid; align-content: start; justify-items: start; gap: 12px; padding: 18px; border-radius: 12px; background: var(--inset-surface); }
+:root[data-theme="light"] .support-card { background: color-mix(in srgb, var(--ink) 3%, var(--inset-surface)); }
 .support-card--gold { --support-card-color: #896019; }
 .support-card--blue { --support-card-color: #2e608d; }
 .support-card--green { --support-card-color: #366c55; }
@@ -124,7 +126,7 @@
   .support-peer-schools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .support-peer-cases > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .support-serial { margin-top: 44px; }
-  .support-cau-logo img { width: 160px; height: auto; }
+  .support-cau-logo img { width: 280px; }
   .support-flow { grid-template-columns: 1fr; gap: 28px; padding: 20px; }
   .support-flow li + li::before { top: -14px; left: 50%; transform: translate(-50%, -50%) rotate(135deg); }
   .support-footer { align-items: flex-start; flex-direction: column; gap: 4px; }
