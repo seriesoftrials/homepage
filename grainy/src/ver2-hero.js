@@ -52,6 +52,7 @@ for (const card of document.querySelectorAll('.past-event, .project-card')) {
   ]);
 }
 mountPartnershipTicker(document.querySelector('[data-partnership-ticker]'));
+mountCurriculumTabs(document.querySelector('[data-curriculum-tabs]'));
 const eventMotion = mountEventMotion(document.querySelector('main > .event-section'), reducedMotion);
 const spiritLoops = [...document.querySelectorAll('[data-spirit-art]')].map(artwork => mountSpiritLoop(artwork, reducedMotion));
 let ribbon;
@@ -126,6 +127,37 @@ function mountMemberReveal(grid, preference) {
       animateReveal(portrait, `translate(${x}px, ${y}px) scale(.88)`, 640, delay),
       animateReveal(portrait.nextElementSibling, 'translateY(8px)', 360, delay + 260),
     ]);
+  });
+}
+
+function mountCurriculumTabs(tablist) {
+  if (!tablist) return;
+  const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+
+  function selectTab(selectedIndex) {
+    tabs.forEach((tab, index) => {
+      const selected = index === selectedIndex;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      panels[index].hidden = !selected;
+    });
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(index));
+    tab.addEventListener('keydown', event => {
+      let nextIndex;
+      if (event.key === 'ArrowLeft') nextIndex = (index + tabs.length - 1) % tabs.length;
+      else if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabs.length - 1;
+      else return;
+
+      event.preventDefault();
+      selectTab(nextIndex);
+      tabs[nextIndex].focus();
+    });
   });
 }
 
