@@ -7,7 +7,7 @@ export function mountCardDialogs(preference) {
   const entries = [
     { id: 'origin-story', trigger: document.querySelector('[data-open-story]'), rest: '', url: '/intro' },
     { id: 'preregistration-dialog', trigger: document.querySelector('[data-open-preregistration]'), triggers: [...document.querySelectorAll('[data-open-preregistration]')], rest: 'translate(-50%, -50%)' },
-    ...Array.from(document.querySelectorAll('[data-open-curriculum]'), trigger => ({
+    ...Array.from(document.querySelectorAll('[data-open-card-detail]'), trigger => ({
       id: trigger.getAttribute('aria-controls'),
       trigger,
       rest: '',
