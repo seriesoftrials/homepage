@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import applications from "../content/applications.json" with { type: "json" };
+import { applicationPages, applicationWritePath, currentApplicationPath } from "../content/application-pages.mjs";
 
 const origin = process.env.DEPLOYMENT_URL || "https://seriesoftrials.com";
 const revision = process.env.DEPLOYMENT_SHA || execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
@@ -14,10 +16,14 @@ async function verify() {
   const status = await deployment.json();
   assert.equal(status.ok, true);
   assert.equal(status.revision, revision, "Deployed homepage commit");
+  const beforeOpening = Date.now() < Date.parse(applications.cohorts[applications.current].opensAt);
+  const availableApplications = applicationPages.filter(({ path }) => !beforeOpening || path !== applicationWritePath);
   for (const [path, file] of [
-    ["/", "index.html"], ["/ver2", "index.html"], ["/intro", "intro.html"],
+    ["/", "index.html"], ["/ver2", "ver2.html"], ["/intro", "intro.html"],
     ["/support", "support.html"], ["/support.css", "support.css"], ["/support.js", "support.js"],
     ["/ver2.css", "ver2.css"], ["/ver2-hero.js", "ver2-hero.js"],
+    ["/application.css", "application.css"], ["/application.js", "application.js"],
+    ...availableApplications.map(({ path }) => [path, `${path.slice(1)}.html`]),
     ["/live/manage", "live.html"], ["/live.css", "live.css"], ["/live.js", "live.js"],
     ["/serial-shell.css", "serial-shell.css"], ["/serial-page-theme.js", "serial-page-theme.js"],
     ["/member-login.css", "member-login.css"], ["/member-account.css", "member-account.css"],
@@ -28,6 +34,14 @@ async function verify() {
     assert.equal(response.headers.get("x-serial-homepage-revision"), revision, `${path} revision`);
     const [remote, local] = await Promise.all([response.arrayBuffer(), readFile(new URL(`../public/grainy/${file}`, import.meta.url))]);
     assert.equal(digest(Buffer.from(remote)), digest(local), `${path} matches this checkout`);
+  }
+  const applicationEntries = ["/application", currentApplicationPath, "/write"];
+  if (beforeOpening) applicationEntries.push(applicationWritePath);
+  for (const path of applicationEntries) {
+    const response = await request(path);
+    assert.equal(response.status, 307, `${path} recruitment redirect`);
+    assert.equal(response.headers.get("location"), beforeOpening ? "/" : applicationWritePath, `${path} recruitment destination`);
+    await response.body?.cancel();
   }
   for (const path of ["/login", "/people", "/projects", "/brand"]) {
     const response = await request(path);

@@ -1,18 +1,26 @@
 import { handleLive, isLivePage } from "./live.mjs";
 import { styleMemberPage } from "./member-page.mjs";
+import applications from "../content/applications.json" with { type: "json" };
+import { applicationPages, applicationWritePath, currentApplicationPath } from "../content/application-pages.mjs";
 
 export { LiveRoom } from "./live.mjs";
 export { LiveRoomDirectory } from "./live-directory.mjs";
 
+const applicationOpening = Date.parse(applications.cohorts[applications.current].opensAt);
+
 const pagePaths = new Map([
   ["/", "/index.html"],
-  ["/ver2", "/index.html"],
-  ["/ver2/", "/index.html"],
+  ["/ver2", "/ver2.html"],
+  ["/ver2/", "/ver2.html"],
   ["/intro", "/intro.html"],
   ["/intro/", "/intro.html"],
   ["/support", "/support.html"],
   ["/support/", "/support.html"],
 ]);
+for (const { path } of applicationPages) {
+  pagePaths.set(path, `${path}.html`);
+  pagePaths.set(`${path}/`, `${path}.html`);
+}
 
 const worker = {
   async fetch(request, env) {
@@ -40,6 +48,19 @@ const worker = {
     if (!["GET", "HEAD"].includes(request.method) ||
         /^\/(?:api|login|members|updates)(?:\/|$)/.test(url.pathname)) {
       return env.BACKEND.fetch(request);
+    }
+
+    const applicationPath = url.pathname.replace(/\/$/, "");
+    const applicationEntry = ["/application", currentApplicationPath, "/write"].includes(applicationPath);
+    const beforeOpening = Date.now() < applicationOpening;
+    if (applicationEntry || (applicationPath === applicationWritePath && beforeOpening)) {
+      return new Response(null, { status: 307, headers: {
+        location: `${beforeOpening ? "/" : applicationWritePath}${url.search}`,
+        "cache-control": "no-store",
+      } });
+    }
+    if (url.pathname.startsWith("/application/") && !pagePaths.has(url.pathname)) {
+      return new Response(null, { status: 404 });
     }
 
     if (url.pathname === "/live" || url.pathname === "/live/") {

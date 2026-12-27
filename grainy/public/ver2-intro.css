@@ -5,9 +5,33 @@
  * The scripting guard leaves the complete page visible when JavaScript is off.
  */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html.intro-pending .hero, .hero.is-framing { overflow: visible; }
+  html.intro-pending .hero-visual, .hero.is-framing .hero-visual { overflow: clip; border-radius: inherit; }
+  html.intro-pending .hero, .hero.is-framing {
+    --intro-viewport-inset: calc(0px - var(--frame) - var(--safe-top)) calc(0px - var(--page-gutter-right))
+      calc(0px - var(--frame) - var(--safe-bottom)) calc(0px - var(--page-gutter-left));
+  }
+  html.intro-pending .hero-surface {
+    inset: var(--intro-viewport-inset);
+    border-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .hero.is-framing::before {
+    content: "";
+    position: absolute;
+    inset: var(--intro-viewport-inset);
+    pointer-events: none;
+    background: color-mix(in srgb, var(--surround) 82%, #26303a);
+    animation: intro-frame-surround 1s ease both;
+  }
+  :root[data-theme="dark"] .hero.is-framing::before {
+    background: color-mix(in srgb, var(--surround) 32%, black);
+  }
+  html.intro-pending:not([data-intro-active]) .hero-surface { animation: intro-frame-fallback 0s 3200ms forwards; }
   html.intro-pending :is(
     [data-page-nav],
-    .hero-copy,
+    .hero-copy > *,
     .event-section,
     .site-sections,
     .site-footer,
@@ -18,7 +42,7 @@
     pointer-events: none;
   }
 
-  html.intro-pending:not([data-intro-active]) :is([data-page-nav], .hero-copy, .event-section, .site-sections, .site-footer, .skip-link) {
+  html.intro-pending:not([data-intro-active]) :is([data-page-nav], .hero-copy > *, .event-section, .site-sections, .site-footer, .skip-link) {
     animation: intro-release 0s 3200ms forwards;
   }
   html.intro-pending:not([data-intro-active]) .hero-visual { animation: intro-background-fallback 0s 3200ms forwards; }
@@ -52,5 +76,10 @@
   to { visibility: visible; opacity: 1; pointer-events: auto; }
 }
 @keyframes intro-background-fallback { to { opacity: .32; } }
+@keyframes intro-frame-fallback { to { inset: 0; border-radius: inherit; border-color: var(--tile-line); } }
+@keyframes intro-frame-surround {
+  0%, 100% { opacity: 0; }
+  25%, 58% { opacity: 1; }
+}
 @keyframes intro-scale-fallback { to { transform: none; } }
 @keyframes intro-poster-fallback { to { opacity: .25; } }

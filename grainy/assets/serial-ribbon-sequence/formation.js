@@ -17,7 +17,8 @@ export function sampleFormation(progress) {
 
 // Keep the selected original immutable. This new mesh samples its exact vertices:
 // half the longitudinal rings, one third the cross-section samples.
-export function createFormation({material: suppliedMaterial} = {}) {
+let sampledRibbon;
+function sampleApprovedRibbon() {
   const approved = createSerialLogo(THREE);
   const source = approved.group.children[0].geometry;
   const baseP = new Float32Array(RINGS * RADIAL * 3), baseN = new Float32Array(baseP.length);
@@ -41,15 +42,37 @@ export function createFormation({material: suppliedMaterial} = {}) {
     const d=i===RINGS-1?(next+RADIAL/2)%RADIAL:(i+1)*RADIAL+next;
     indices.push(a,b,c,b,d,c);
   }
+  const defaultMaterial=approved.group.children[0].material.clone();
+  approved.dispose();
+  return {baseP,baseN,centers,length,fractions,indices:new Uint16Array(indices),defaultMaterial};
+}
+
+export function createFormation({material: suppliedMaterial, initialProgress = 0} = {}) {
+  // Only the source samples are shared. Each renderer deforms its own buffers.
+  const source = sampledRibbon ??= sampleApprovedRibbon();
+  const {baseP,baseN,length,indices,defaultMaterial} = source;
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.BufferAttribute(baseP.slice(),3).setUsage(THREE.DynamicDrawUsage));
   geometry.setAttribute('normal',new THREE.BufferAttribute(baseN.slice(),3).setUsage(THREE.DynamicDrawUsage));
-  geometry.setIndex(indices);
+  geometry.setIndex(new THREE.BufferAttribute(indices.slice(),1));
   geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(),2.5);
-  const material=suppliedMaterial??approved.group.children[0].material.clone();
-  approved.dispose();
+  const material=suppliedMaterial??defaultMaterial.clone();
   const mesh=new THREE.Mesh(geometry,material),group=new THREE.Group();group.add(mesh);
   mesh.name='SERIAL loose closed ribbon → approved S';
+  // The landing page starts with a finished S. Only the loose-loop animation
+  // needs the 129 transport frames, including when seeking back into it.
+  let morph;
+  function update(progress) {
+    if (!morph && progress >= 1) return {...sampleFormation(progress),length,scale:1};
+    morph ??= prepareMorph(geometry, source);
+    return morph(progress);
+  }
+  update(initialProgress);
+  return {group,geometry,material,update,approvedPositions:baseP,approvedNormals:baseN,length,
+    dispose(){geometry.dispose();material.dispose();}};
+}
+
+function prepareMorph(geometry, {baseP,baseN,centers,length,fractions}) {
   const positions=geometry.attributes.position.array,normals=geometry.attributes.normal.array;
   const crossSection=[];
   // Copy the stadium coordinates directly from the approved top section.
@@ -182,7 +205,5 @@ export function createFormation({material: suppliedMaterial} = {}) {
       normals[at]=nx*inv;normals[at+1]=ny*inv;normals[at+2]=nz*inv;
     }
   }
-  update(0);
-  return {group,geometry,material,update,approvedPositions:baseP,approvedNormals:baseN,length,
-    dispose(){geometry.dispose();material.dispose();}};
+  return update;
 }
