@@ -3,15 +3,18 @@ import { normalizeLanguage, translations } from './ver2-i18n.js';
 export function mountCardDialogs(preference) {
   if (typeof HTMLDialogElement === 'undefined') return;
   const root = document.documentElement;
+  // The full schedule and its individual projects share one dialog.
+  const details = new Map();
+  for (const trigger of document.querySelectorAll('[data-open-card-detail]')) {
+    const id = trigger.getAttribute('aria-controls');
+    if (!details.has(id)) details.set(id, { id, trigger, triggers: [], rest: '' });
+    details.get(id).triggers.push(trigger);
+  }
   // `rest` is each surface's own resting transform; both rise into it.
   const entries = [
     { id: 'origin-story', trigger: document.querySelector('[data-open-story]'), rest: '', url: '/intro' },
     { id: 'preregistration-dialog', trigger: document.querySelector('[data-open-preregistration]'), triggers: [...document.querySelectorAll('[data-open-preregistration]')], rest: 'translate(-50%, -50%)' },
-    ...Array.from(document.querySelectorAll('[data-open-card-detail]'), trigger => ({
-      id: trigger.getAttribute('aria-controls'),
-      trigger,
-      rest: '',
-    })),
+    ...details.values(),
   ].map(entry => ({ ...entry, dialog: document.getElementById(entry.id) }))
     .filter(entry => entry.trigger && entry.dialog);
   const lowered = entry => `${entry.rest} translateY(18px) scale(.98)`;
@@ -58,7 +61,7 @@ export function mountCardDialogs(preference) {
     returnTarget.classList.add('dialog-focus-return');
     returnTarget.addEventListener('blur', () => returnTarget.classList.remove('dialog-focus-return'), { once: true });
     entry.dialog.close();
-    document.title = translations[normalizeLanguage(root.lang)].pageTitle;
+    if (entry.id === 'origin-story') document.title = translations[normalizeLanguage(root.lang)].pageTitle;
     entry.trigger.setAttribute('aria-expanded', 'false');
     unlockPage();
     active = undefined;
@@ -75,6 +78,13 @@ export function mountCardDialogs(preference) {
 
   function open(entry, instant = false, push = true) {
     if (active) return;
+    if (!push && details.has(entry.id)) {
+      entry.trigger = entry.triggers.find(button => button.dataset.openCardDetail === history.state?.serialDialogPart) ?? entry.triggers[0];
+    }
+    const part = entry.trigger.dataset.openCardDetail;
+    for (const section of entry.dialog.querySelectorAll('[data-detail-part]')) {
+      section.hidden = Boolean(part) && section.dataset.detailPart !== part;
+    }
     lockPage();
     active = entry;
     if (entry.id === 'origin-story') document.title = `${translations[normalizeLanguage(root.lang)].originLink} · SERIAL`;
@@ -83,7 +93,7 @@ export function mountCardDialogs(preference) {
     entry.surface = entry.dialog.querySelector('[data-dialog-surface]');
     entry.dialog.querySelector('.dialog-scroll').scrollTop = 0;
     entry.trigger.setAttribute('aria-expanded', 'true');
-    if (push) history.pushState({ ...history.state, serialDialog: entry.id, serialDialogRestoration: savedRestoration }, '', entry.url ?? window.location.href);
+    if (push) history.pushState({ ...history.state, serialDialog: entry.id, serialDialogPart: part, serialDialogRestoration: savedRestoration }, '', entry.url ?? window.location.href);
     if (instant || preference.matches || !entry.surface.animate) {
       entry.dialog.dataset.state = 'open';
       return;

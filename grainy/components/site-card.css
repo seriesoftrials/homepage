@@ -6,6 +6,13 @@
   transition: background-color var(--theme-duration) ease;
 }
 
+p.site-card-description {
+  color: var(--body);
+  font-size: 14px;
+  line-height: calc(var(--card-description-leading, 1.75em) - 2px);
+  text-wrap: pretty;
+}
+
 @media (max-width: 700px) {
   .site-card {
     padding: 20px;

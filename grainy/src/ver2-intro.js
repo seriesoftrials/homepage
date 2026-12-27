@@ -8,9 +8,9 @@
  * - The parent's startup error path must remove intro-pending if ribbon mounting
  *   or importing this module fails before mountIntro can run.
  *
- * The same prepared 3D surface starts large, makes one complete turn, then recedes.
+ * The title and 3D surface enter together, then recede into the hero layout.
  * Never swap the poster into a visible entrance. Renderer readiness has a bounded
- * 1200ms budget; failed renderers retain the normal static fallback.
+ * 1200ms budget; failed renderers use the poster and still frame the hero.
  */
 
 import { SEQUENCE_DURATION, ROTATION_DURATION, nextRotationStop } from '../assets/serial-ribbon-sequence/sequence.js';
@@ -20,7 +20,8 @@ const READY_BUDGET = 1200;
 const TURN_DURATION = 1500;
 const LOGO_DURATION = TURN_DURATION + 500;
 const REVEAL_DURATION = 400;
-const REVEAL_DELAY = 1600;
+const REVEAL_DELAY = LOGO_DURATION - REVEAL_DURATION;
+const FRAME_DURATION = 1000;
 const INTRO_DEADLINE = 3200;
 const EASE = 'cubic-bezier(.65, 0, .35, 1)';
 const mounted = new WeakMap();
@@ -33,11 +34,11 @@ export function mountIntro({ holder, header, hero, preference, ribbon } = {}) {
   const animations = [];
   const cleanup = [];
   let disposed = false;
-  let eventEntrance;
+  const entrances = [];
   const controller = { dispose };
 
   function dispose() {
-    eventEntrance?.cancel();
+    for (const entrance of entrances) entrance.cancel();
     if (disposed) return;
     disposed = true;
     // Release the CSS gate before canceling its temporary animation overrides.
@@ -69,6 +70,26 @@ export function mountIntro({ holder, header, hero, preference, ribbon } = {}) {
     return animation;
   }
 
+  function frameHero(surface, cover, card) {
+    const finalRadius = view.getComputedStyle(hero).borderTopLeftRadius;
+    const startTransform = `translate(${cover.left - card.left}px, ${cover.top - card.top}px) scale(${cover.width / card.width}, ${cover.height / card.height})`;
+    hero.classList.add('is-framing');
+    const animation = surface.animate([
+      { transformOrigin: '0 0', transform: startTransform, borderRadius: '0px' },
+      { transformOrigin: '0 0', transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: finalRadius },
+    ], { duration: FRAME_DURATION, easing: 'cubic-bezier(.32,.48,.34,1)' });
+    return animation;
+  }
+
+  function playEntrances(motion) {
+    motion?.addEventListener?.('change', dispose, { once: true });
+    Promise.allSettled(entrances.map(animation => animation.finished)).then(() => {
+      motion?.removeEventListener?.('change', dispose);
+      hero.classList.remove('is-framing');
+      entrances.length = 0;
+    });
+  }
+
   try {
     if (!doc || !view || !root) return controller;
     const optedIn = root.classList.contains('intro-pending');
@@ -97,20 +118,20 @@ export function mountIntro({ holder, header, hero, preference, ribbon } = {}) {
     hero ??= holder?.closest('.hero');
     header ??= doc.querySelector('[data-page-nav]');
     const copy = hero?.querySelector('.hero-copy');
-
+    const surface = hero?.querySelector('.hero-surface');
+    const title = copy?.querySelector('#hero-title');
     if (!optedIn || (seen && !reloading) || historyReturn || motion?.matches || doc.hidden
       || view.performance.now() >= INTRO_DEADLINE
       || !view.matchMedia?.('(scripting: enabled)').matches
       || view.scrollY > 4 || (view.location.hash && view.location.hash !== '#top')
-      || !holder?.isConnected || !header || !copy || !hero?.contains(visual)
-      || typeof ribbon?.seek !== 'function'
+      || !holder?.isConnected || !header || !title || !hero?.contains(visual)
       || typeof holder.animate !== 'function' || typeof visual.animate !== 'function') {
       dispose();
       return controller;
     }
 
     const content = [...new Set([
-      header, copy, ...doc.querySelectorAll('.event-section, .site-sections, .site-footer'),
+      header, ...copy.children, ...doc.querySelectorAll('.event-section, .site-sections, .site-footer'),
     ])];
     if (content.some(element => typeof element.animate !== 'function')) {
       dispose();
@@ -162,19 +183,52 @@ export function mountIntro({ holder, header, hero, preference, ribbon } = {}) {
     }
     if (canvas) listen(canvas, 'webglcontextlost', dispose);
 
+    function complete() {
+      if (disposed) return;
+      const cover = surface?.getBoundingClientRect();
+      const card = hero.getBoundingClientRect();
+      dispose();
+      if (motion?.matches || doc.hidden) return;
+
+      if (cover && card.width && card.height) {
+        entrances.push(frameHero(surface, cover, card));
+      }
+
+      const event = content.find(element => element.matches('.event-section'));
+      // Individual translate composes with the card's scroll-driven transform.
+      if (event) entrances.push(event.animate([
+        { opacity: 0, translate: '0 24px' },
+        { opacity: 1, translate: '0 0' },
+      ], { duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)' }));
+      playEntrances(motion);
+    }
+
     function start() {
       if (disposed) return;
       try {
         const base = finalTransform === 'none' ? '' : `${finalTransform} `;
+        const recedeAt = TURN_DURATION / LOGO_DURATION;
+        // Start at the ribbon's center. Leave room for the description and CTA as
+        // both layers pull back, without changing the title's final layout.
+        const stage = visual.getBoundingClientRect();
+        const heading = title.getBoundingClientRect();
+        const offsetY = stage.top + stage.height / 2 - heading.top - heading.height / 2;
+        const titleStart = `translateY(${offsetY}px) scale(1.12)`;
+        animate(title, [
+          { transform: titleStart, opacity: 0, visibility: 'visible', offset: 0 },
+          { transform: titleStart, opacity: 1, visibility: 'visible', offset: .1 },
+          { transform: titleStart, opacity: 1, visibility: 'visible', offset: recedeAt, easing: EASE },
+          { transform: 'none', opacity: 1, visibility: 'visible', offset: 1 },
+        ], { duration: LOGO_DURATION });
         animate(holder, [
           { transform: `${base}scale(1.28)`, offset: 0 },
-          { transform: `${base}scale(1.28)`, offset: TURN_DURATION / LOGO_DURATION, easing: EASE },
+          { transform: `${base}scale(1.28)`, offset: recedeAt, easing: EASE },
           { transform: finalTransform, offset: 1 },
         ], { duration: LOGO_DURATION });
 
         const fade = opacity => [
           { opacity: '1', offset: 0 },
-          { opacity: '1', offset: TURN_DURATION / LOGO_DURATION, easing: EASE },
+          { opacity: '1', offset: recedeAt, easing: EASE },
           { opacity, offset: 1 },
         ];
         animate(visual, fade(finalVisualOpacity), { duration: LOGO_DURATION });
@@ -201,34 +255,15 @@ export function mountIntro({ holder, header, hero, preference, ribbon } = {}) {
           if (!ribbon.state.disposed) ribbon.seek(motion?.matches ? SEQUENCE_DURATION : turnEnd);
         });
 
-        // Visibility remains gated during the logo movement. Animate only opacity
-        // on navigation; its existing fixed-position transform belongs to the parent.
+        // Reveal the supporting content as the title and ribbon settle.
         let last;
         for (const { element, opacity, visibility } of finalContent) {
-          // The floating event card must stay gated until the entire intro ends.
-          if (element.matches('.event-section')) continue;
+          if (element === title || element.matches('.event-section')) continue;
           last = animate(element, [
             { opacity: '0', visibility },
             { opacity, visibility },
           ], { duration: REVEAL_DURATION, delay: REVEAL_DELAY, easing: EASE });
         }
-        const complete = () => {
-          if (disposed) return;
-          dispose();
-          const event = content.find(element => element.matches('.event-section'));
-          if (!event || motion?.matches || doc.hidden) return;
-          // Individual translate composes with the card's scroll-driven transform.
-          eventEntrance = event.animate([
-            { opacity: 0, translate: '0 24px' },
-            { opacity: 1, translate: '0 0' },
-          ], { duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-          const stopEntrance = () => eventEntrance?.cancel();
-          motion?.addEventListener?.('change', stopEntrance, { once: true });
-          eventEntrance.finished.then(() => {}, () => {}).finally(() => {
-            motion?.removeEventListener?.('change', stopEntrance);
-            eventEntrance = undefined;
-          });
-        };
         listen(last, 'finish', complete, { once: true });
         // Protect the gate even if an engine does not deliver a finish event.
         timeout(complete, REVEAL_DELAY + REVEAL_DURATION + 40);
@@ -236,7 +271,8 @@ export function mountIntro({ holder, header, hero, preference, ribbon } = {}) {
     }
 
     const surfaceReady = () => holder.classList.contains('is-ready');
-    if (surfaceReady()) start();
+    if (typeof ribbon?.seek !== 'function') timeout(complete, 160);
+    else if (surfaceReady()) start();
     else {
       let started = false;
       let observer;
@@ -251,7 +287,7 @@ export function mountIntro({ holder, header, hero, preference, ribbon } = {}) {
         observer.observe(holder, { attributes: true, attributeFilter: ['class'] });
         cleanup.push(() => observer.disconnect());
       }
-      timeout(() => { if (!started) dispose(); }, READY_BUDGET);
+      timeout(() => { if (!started) complete(); }, READY_BUDGET);
       // Covers the first rendered frame arriving during observer setup.
       startWhenReady();
     }

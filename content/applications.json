@@ -1,0 +1,10 @@
+{
+  "current": "2027-1",
+  "homepageRecruitment": true,
+  "cohorts": {
+    "2027-1": {
+      "consentVersion": "2027-1-v2",
+      "opensAt": "2027-01-18T09:00:00+09:00"
+    }
+  }
+}

@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import worker from "../worker/index.mjs";
+import applications from "../content/applications.json" with { type: "json" };
 
 const revision = "a".repeat(40);
 test("landing aliases and query strings serve the new assets", async () => {
   for (const [path, expected] of [
     ["/?lang=ko", "/index.html?lang=ko"],
-    ["/ver2/", "/index.html"],
+    ["/ver2/", "/ver2.html"],
     ["/intro", "/intro.html"],
     ["/support?ref=alumni", "/support.html?ref=alumni"],
     ["/support/", "/support.html"],
+    ["/application/2027-1/edit/", "/application/2027-1/edit.html"],
   ]) {
     const response = await worker.fetch(new Request(`https://seriesoftrials.com${path}`), {
       DEPLOYMENT_SHA: revision,
@@ -22,6 +24,66 @@ test("landing aliases and query strings serve the new assets", async () => {
     assert.equal(await response.text(), "homepage");
     assert.equal(response.headers.get("x-serial-homepage-revision"), revision);
     assert.equal(response.headers.get("cache-control"), "no-cache");
+  }
+});
+
+test("during recruitment the application aliases lead to the writing page with the same query string", async t => {
+  t.mock.method(Date, "now", () => Date.parse(applications.cohorts[applications.current].opensAt));
+  for (const [method, path] of [["GET", "/application"], ["HEAD", "/application/?ref=campus"],
+    ["GET", `/application/${applications.current}?ref=campus`], ["GET", "/write?lang=en"], ["HEAD", "/write/"]]) {
+    const url = new URL(path, "https://seriesoftrials.com");
+    const response = await worker.fetch(new Request(url, { method }), {});
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get("location"), `/application/${applications.current}/write${url.search}`);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  }
+});
+
+test("production redirects writing requests to the home countdown until applications start", async t => {
+  const application = `/application/${applications.current}`;
+  const opensAt = Date.parse(applications.cohorts[applications.current].opensAt);
+  const now = t.mock.method(Date, "now", () => opensAt - 1);
+
+  for (const path of ["/application", application, `${application}/write`, `${application}/write/?ref=campus`]) {
+    const url = new URL(path, "https://seriesoftrials.com");
+    const response = await worker.fetch(new Request(url), {});
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get("location"), "/" + url.search);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  }
+
+  now.mock.mockImplementation(() => opensAt);
+  const response = await worker.fetch(new Request(`https://seriesoftrials.com${application}/write`), {
+    ASSETS: { fetch: request => new Response(new URL(request.url).pathname) },
+  });
+  assert.equal(await response.text(), `${application}/write.html`);
+});
+
+test("unknown cohorts never fall back to a different application or the backend", async () => {
+  for (const path of ["/application/2099-0", "/application/unknown", "/application/2027-1/extra"]) {
+    const response = await worker.fetch(new Request(`https://seriesoftrials.com${path}`), {});
+    assert.equal(response.status, 404);
+  }
+});
+
+test("application state, submissions and console edits reach the member server without caching", async () => {
+  for (const path of ["/api/applications/2027-1", "/api/members/applications?cohort=2027-1"]) {
+    for (const method of ["GET", "POST"]) {
+      const body = method === "POST" ? JSON.stringify({ revision: 2 }) : undefined;
+      const request = new Request("https://seriesoftrials.com" + path, {
+        method, body, headers: { cookie: "session=test", "content-type": "application/json" },
+      });
+      const response = await worker.fetch(request, {
+        ASSETS: { fetch: () => assert.fail("Application APIs must bypass the asset cache") },
+        BACKEND: { fetch: async forwarded => {
+          assert.equal(forwarded, request);
+          assert.equal(await forwarded.text(), body ?? "");
+          return Response.json({}, { status: body ? 409 : 200, headers: { "cache-control": "private, no-store" } });
+        } },
+      });
+      assert.equal(response.status, body ? 409 : 200);
+      assert.equal(response.headers.get("cache-control"), "private, no-store");
+    }
   }
 });
 

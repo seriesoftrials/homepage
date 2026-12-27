@@ -21,8 +21,9 @@ scrolling back restores the light top color without animating the page backgroun
 The About essay and Support use the floating glass dialogs from the pre-restoration
 homepage, including browser-back dismissal, focus return and scroll restoration.
 Outer cards span the page; their content is centered at a maximum of 1120px.
-The opening projects are Cereal Project, Validation and Final Project. The
-2027 schedule includes exam breaks, Demo Day and Homecoming Day.
+The proposed 2027 first semester runs from orientation on February 26 to Demo Day
+on June 25. Its 17 sessions span Cereal Project, Validation Project and Final
+Project. Exam breaks and additional workshops are separate from the session count.
 Members then choose a startup internship, starting their own business, or
 helping run SERIAL.
 The site leaves detailed dates, eligibility and other pending recruitment terms
@@ -107,7 +108,12 @@ checks the HTML, CSS and Spirit frame references for missing local assets.
 After editing the landing during development, rerun `npm run build:grainy` and
 refresh the browser. Restart `npm run dev` after adding a new top-level asset path.
 
-Next.js `beforeFiles` rewrites serve the landing at `/`, `/index.html`, and `/ver2`.
+Next.js `beforeFiles` rewrites serve the homepage at `/` and `/index.html`. During
+the recruitment campaign, `homepageRecruitment` in `content/applications.json`
+selects the recruitment hero for the homepage. Set it to `false` to restore the
+original hero, which is also available at `/ver2`.
+`/application` and the current cohort entry lead to the writing form when
+applications open. The editing form has its own `/edit` route.
 `/intro` renders the homepage with the origin-story dialog initially open and article
 metadata from `grainy/intro.html`. Original asset URLs resolve to `public/grainy/`.
 This preserves the landing HTML, CSS and motion without applying the existing

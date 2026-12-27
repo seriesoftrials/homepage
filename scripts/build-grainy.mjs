@@ -1,9 +1,12 @@
-import { access, cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
 import { buildStoryPage } from "./story-page.mjs";
+import { applicationPages } from "../content/application-pages.mjs";
+import applications from "../content/applications.json" with { type: "json" };
+import { applicationCopy } from "../grainy/src/application-copy.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const source = resolve(root, "grainy");
@@ -33,7 +36,18 @@ const html = template
       .replace("{{key}}", key)
       .replace("{{label}}", () => label.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")))
   .replace("<!-- SPIRIT_ORIGIN_ARTICLE -->", article);
-const story = buildStoryPage(html, intro);
+const recruitmentTemplate = await readFile(resolve(source, "components/application-recruitment.html"), "utf8");
+const cohort = applications.current;
+const recruitment = recruitmentTemplate
+  .replaceAll("{{cohort}}", cohort)
+  .replaceAll("{{opensAt}}", applications.cohorts[cohort].opensAt)
+  .replace("{{title}}", applicationCopy(cohort).ko.recruitmentTitle);
+const homepage = applications.homepageRecruitment ? html
+  .replace('class="intro-pending"', 'class="home-recruitment"')
+  .replace("<!-- HOME_RECRUITMENT_STYLES -->", '<link rel="stylesheet" href="/application.css?v=10" />')
+  .replace(/<!-- HOME_HERO_START -->[\s\S]*?<!-- HOME_HERO_END -->/, () => recruitment.trim())
+  : html;
+const story = buildStoryPage(homepage, intro);
 const header = template.match(/<header class="hero-header" data-page-nav>[\s\S]*?<\/header>/)?.[0];
 if (!header || !supportTemplate.includes("<!-- SUPPORT_SITE_HEADER -->")) {
   throw new Error("The support page needs the shared header.");
@@ -44,14 +58,53 @@ const supportHeader = header
   .replace(/^[ \t]*<nav class="hero-nav"[^>]*>[\s\S]*?<\/nav>\r?\n/m, "")
   .replace(/^[ \t]*<div class="mobile-menu"[^>]*>[\s\S]*?<\/nav>\s*<\/div>\r?\n/m, "");
 const support = supportTemplate.replace("<!-- SUPPORT_SITE_HEADER -->", supportHeader);
+
+const applicationTemplate = await readFile(resolve(source, "application.html"), "utf8");
+const languageSwitcher = header.match(/<div class="language-switcher"[\s\S]*?<\/div>\s*<\/div>/)?.[0];
+const themeToggle = header.match(/<button class="theme-toggle"[\s\S]*?<\/button>/)?.[0];
+if (!languageSwitcher || !themeToggle) throw new Error("Missing application header.");
+const applicationDocuments = new Map();
+// The former recruitment menu now lives on the homepage.
+await rm(resolve(output, "application", `${cohort}.html`), { force: true });
+for (const { cohort, view, path } of applicationPages) {
+  const copy = applicationCopy(cohort).ko;
+  const titleKey = view === "edit" ? "editApplication" : "applicationTitle";
+  const blocks = {
+    ARCHIVE: view === "archive",
+    FORM: view === "write" || view === "edit",
+    RETURN: view === "write" || view === "edit",
+    INFO: view === "write",
+    VERIFY: view === "edit",
+    EDIT_LINK: view === "write",
+    REVERIFY: view === "edit",
+  };
+  const document = Object.entries(blocks).reduce((markup, [block, show]) => {
+    const pattern = new RegExp(`<!-- APPLICATION_${block} -->([\\s\\S]*?)<!-- END_APPLICATION_${block} -->`);
+    return markup.replace(pattern, (_, body) => show ? body : "");
+  }, applicationTemplate);
+  const page = document
+    .replaceAll("{{cohort}}", cohort)
+    .replaceAll("{{view}}", view)
+    .replaceAll("{{path}}", path)
+    .replaceAll("{{titleKey}}", titleKey)
+    .replaceAll("{{title}}", copy[titleKey])
+    .replace("<!-- LANGUAGE_SWITCHER -->", () => languageSwitcher)
+    .replace("<!-- THEME_TOGGLE -->", () => themeToggle)
+    .replace(/(data-i18n="(\w+)">)[^<]*/g, (html, attr, key) => copy[key] ? attr + copy[key] : html);
+  applicationDocuments.set(path, page);
+  const file = resolve(output, "." + path + ".html");
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, page);
+}
 await Promise.all([
-  writeFile(resolve(output, "index.html"), html),
+  writeFile(resolve(output, "index.html"), homepage),
+  writeFile(resolve(output, "ver2.html"), html),
   writeFile(resolve(output, "intro.html"), story),
   writeFile(resolve(output, "support.html"), support),
   writeFile(resolve(output, "live.html"), live),
   writeFile(resolve(output, "ver2.css"), `${japaneseFonts}\n${siteCardStyles}\n${css}`),
   build({
-    entryPoints: [resolve(source, "src/ver2-hero.js"), resolve(source, "src/support.js"), resolve(source, "src/live.js")],
+    entryPoints: ["ver2-hero", "support", "live", "application"].map(name => resolve(source, `src/${name}.js`)),
     outdir: output,
     bundle: true,
     format: "esm",
@@ -66,9 +119,9 @@ await Promise.all([
 ]);
 
 // Catch incomplete asset transfers before development or production starts.
-const routes = new Set(["/", "/index.html", "/ver2", "/intro", "/support", "/login", "/live/manage"]);
+const routes = new Set(["/", "/index.html", "/ver2", "/intro", "/support", "/login", "/live/manage", "/application", ...applicationDocuments.keys()]);
 const references = new Set();
-for (const page of [html, story, support, live]) {
+for (const page of [homepage, html, story, support, live, ...applicationDocuments.values()]) {
   for (const match of page.matchAll(/(?:src|href)=["'](\/[^"']*)["']/g)) {
     references.add(match[1]);
   }

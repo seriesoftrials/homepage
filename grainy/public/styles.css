@@ -299,13 +299,6 @@ a {
   transform: translateY(4px);
 }
 
-.person-profile .person-profile__avatar--yebin img {
-  width: 85%;
-  height: auto;
-  margin-inline: auto;
-  transform: translateY(6px);
-}
-
 .person-profile .person-profile__avatar--seojin img {
   width: 95%;
   height: auto;

@@ -18,7 +18,6 @@ export const brand = {
 export const nav: { href: string; label: L }[] = [
   { href: "/intro", label: { ko: "소개", en: "Intro" } },
   { href: "/members", label: { ko: "멤버", en: "Members" } },
-  { href: "/projects", label: { ko: "프로젝트", en: "Projects" } },
   { href: "/updates", label: { ko: "업데이트", en: "Updates" } },
   { href: "/join", label: { ko: "함께하기", en: "Join Us" } },
 ];
@@ -155,7 +154,6 @@ export const members: Member[] = [
   { slug: "minseo", name: "김민서", role: "Ops", major: { ko: "경영학", en: "Business Administration" } },
   { slug: "rihyeon", name: "윤리현", role: "Ops", major: { ko: "건설환경플랜트공학", en: "Civil, Environmental & Plant Engineering" } },
   { slug: "hyoseok", name: "곽효석", role: "Partnerships", major: { ko: "경영학", en: "Business Administration" } },
-  { slug: "yebin", name: "권예빈", role: "Ops", major: { ko: "심리학", en: "Psychology" } },
   { slug: "gun", name: "정건", role: "Ops", major: { ko: "전자전기공학", en: "Electrical & Electronics Engineering" } },
   { slug: "seojin", name: "홍서진", role: "Curriculums", major: { ko: "중국어문학", en: "Chinese Language & Literature" } },
   { slug: "taerin", name: "기태린", role: "Production", major: { ko: "산업보안학", en: "Industrial Security" } },

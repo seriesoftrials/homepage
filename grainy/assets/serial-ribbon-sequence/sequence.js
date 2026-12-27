@@ -55,8 +55,8 @@ export function sampleSequence(progress){
   return {progress:p,timelineProgress,elapsed,phase:'ROTATING',formationProgress:1,stage:rotation.stage,heading:0,rotation,turn};
 }
 
-export function createSequence({material}={}){
-  const model=createFormation({material});
+export function createSequence({material,initialProgress=0}={}){
+  const model=createFormation({material,initialProgress:sampleSequence(initialProgress).formationProgress});
   const position=model.geometry.attributes.position,normal=model.geometry.attributes.normal;
   const p=position.array,n=normal.array,formationP=p.slice(),formationN=n.slice();
   const axis=new THREE.Vector3(.5,.8660254037844386,0).normalize();
@@ -86,6 +86,6 @@ export function createSequence({material}={}){
     position.needsUpdate=true;normal.needsUpdate=true;
     return sample;
   }
-  update(0);
+  update(initialProgress);
   return {...model,update,formationPositions:formationP,formationNormals:formationN};
 }

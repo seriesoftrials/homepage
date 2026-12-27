@@ -2,6 +2,20 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { buildStoryPage } from '../scripts/story-page.mjs';
+import { translations } from '../grainy/src/ver2-i18n.js';
+
+test('the public story has a matching Korean fallback and copy in each language', async () => {
+  const source = await readFile(new URL('../grainy/intro.html', import.meta.url), 'utf8');
+  const article = source.match(/<article class="manifesto">[\s\S]*?<\/article>/)[0];
+  const entries = [...article.matchAll(/data-i18n="([^"]+)">([^<]+)/g)];
+  assert.ok(entries.length > 0);
+  for (const [, key, fallback] of entries) {
+    assert.equal(translations.ko[key], fallback);
+    for (const [language, copy] of Object.entries(translations)) {
+      assert.ok(copy[key]?.trim(), `${language} is missing ${key}`);
+    }
+  }
+});
 
 test('the shared article serves the homepage reader with article metadata', async () => {
   const [homepage, intro] = await Promise.all([

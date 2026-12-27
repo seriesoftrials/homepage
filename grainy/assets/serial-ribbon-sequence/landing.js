@@ -1,10 +1,10 @@
 import * as THREE from './vendor/three.module.js';
-import {createSequence,SEQUENCE_DURATION,ROTATION_DURATION,nextRotationStop} from './sequence.js';
+import {createSequence,sampleSequence,SEQUENCE_DURATION,ROTATION_DURATION,nextRotationStop} from './sequence.js';
 import {createGlassMaterial,createGlassEnvironment} from './glass.js';
 
 // Mount inside a square, sized button containing a canvas and an optional poster.
 // The study viewer is deliberately excluded from this landing-page runtime.
-export function mountRibbon(holder,{initialElapsed=0,createOutline,onReady,autoplay=true,interactive=true,maxPixelRatio=3,cameraZoom=1,createMaterial=createGlassMaterial}={}){
+export function mountRibbon(holder,{initialElapsed=0,createOutline,onReady,autoplay=true,interactive=true,maxPixelRatio=3,cameraZoom=1,createMaterial=createGlassMaterial,createEnvironment=createGlassEnvironment}={}){
   const canvas=holder.querySelector('canvas');
   if(!canvas)throw new Error('The ribbon holder needs a canvas.');
   let renderer;
@@ -14,8 +14,8 @@ export function mountRibbon(holder,{initialElapsed=0,createOutline,onReady,autop
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
   renderer.transmissionResolutionScale=.5;
   const scene=new THREE.Scene();
-  let environment=createGlassEnvironment(THREE,renderer);
-  scene.environment=environment.texture;
+  let environment=createEnvironment?.(THREE,renderer);
+  scene.environment=environment?.texture ?? null;
   const camera=new THREE.OrthographicCamera(-1.54,1.54,1.54,-1.54,.1,30);
   camera.zoom=cameraZoom;
   camera.position.set(0,0,6);camera.lookAt(0,0,0);
@@ -23,21 +23,22 @@ export function mountRibbon(holder,{initialElapsed=0,createOutline,onReady,autop
   for(const [intensity,position] of [[1.1,[-3,4,6]],[.45,[4,-2,4]],[.6,[-4,-1,-3]]]){
     const light=new THREE.DirectionalLight(0xffffff,intensity);light.position.set(...position);scene.add(light);
   }
-  const model=createSequence({material:createMaterial(THREE)});scene.add(model.group);
-  const outline=createOutline?.(THREE,model.group);
   const preference=matchMedia('(prefers-reduced-motion: reduce)');
   const hoverPreference=matchMedia('(hover: hover) and (pointer: fine)');
   const state={elapsed:preference.matches?SEQUENCE_DURATION:Math.max(0,initialElapsed),
     playing:autoplay&&!preference.matches,userPaused:!autoplay,stopAt:Infinity,visible:true,
     hovered:hoverPreference.matches&&holder.matches(':hover'),focused:false,
     lineProgress:0,contextLost:false,disposed:false,ready:false};
-  let frame=0,last=performance.now();
+  const model=createSequence({material:createMaterial(THREE),initialProgress:state.elapsed/SEQUENCE_DURATION});
+  scene.add(model.group);
+  const outline=createOutline?.(THREE,model.group);
+  let frame=0,last=performance.now(),holding=false;
   function schedule(){
     if(!frame&&!state.disposed&&!state.contextLost&&!document.hidden&&state.visible)
       frame=requestAnimationFrame(draw);
   }
   function stopFrame(){cancelAnimationFrame(frame);frame=0;}
-  function resetClock(){last=performance.now();schedule();}
+  function resetClock(){holding=false;last=performance.now();schedule();}
   function draw(now){
     frame=0;if(state.disposed||state.contextLost||document.hidden||!state.visible)return;
     const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
@@ -45,7 +46,15 @@ export function mountRibbon(holder,{initialElapsed=0,createOutline,onReady,autop
       state.elapsed=Math.min(state.stopAt,state.elapsed+dt);
       if(state.elapsed>=state.stopAt)state.playing=false;
     }
-    const sample=model.update(state.elapsed/SEQUENCE_DURATION);
+    // Keep the clock running through a hold without uploading or drawing the
+    // same glass surface every frame. Resize, seek and context restore reset it.
+    const progress=state.elapsed/SEQUENCE_DURATION;
+    if(holding && state.playing && !outline && sampleSequence(progress).phase==='WAITING'){
+      schedule();
+      return;
+    }
+    const sample=model.update(progress);
+    holding=sample.phase==='WAITING';
     const target=state.hovered||state.focused?1:0;
     state.lineProgress=preference.matches?target:state.lineProgress+(target-state.lineProgress)*(1-Math.exp(-dt*18));
     const unsettled=Boolean(outline)&&Math.abs(state.lineProgress-target)>=.0005;
@@ -88,7 +97,7 @@ export function mountRibbon(holder,{initialElapsed=0,createOutline,onReady,autop
   }
   function contextLost(event){event.preventDefault();state.contextLost=true;holder.classList.remove('is-ready');stopFrame();}
   function contextRestored(){
-    environment.dispose();environment=createGlassEnvironment(THREE,renderer);scene.environment=environment.texture;
+    environment?.dispose();environment=createEnvironment?.(THREE,renderer);scene.environment=environment?.texture ?? null;
     state.contextLost=false;resetClock();
   }
   function pointerEnter(event){if(event.pointerType==='touch'||!hoverPreference.matches)return;state.hovered=true;resetClock();}
@@ -116,7 +125,7 @@ export function mountRibbon(holder,{initialElapsed=0,createOutline,onReady,autop
     if(state.disposed)return;
     state.disposed=true;stopFrame();resizeObserver.disconnect();intersection.disconnect();
     for(const [target,type,listener] of listeners)target.removeEventListener(type,listener);
-    outline?.dispose();model.dispose();environment.dispose();renderer.dispose();renderer.forceContextLoss();
+    outline?.dispose();model.dispose();environment?.dispose();renderer.dispose();renderer.forceContextLoss();
     holder.classList.remove('is-ready');delete holder.dataset.ribbonPhase;
   }};
 }
