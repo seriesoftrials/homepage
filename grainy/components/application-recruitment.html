@@ -1,0 +1,49 @@
+<section class="application-recruitment" id="top" data-cohort="{{cohort}}" aria-labelledby="recruitment-title">
+  <div class="recruitment-frame" aria-hidden="true">
+    <div class="recruitment-art">
+      <video muted playsinline loop preload="none" disablepictureinpicture
+        data-wide="/brand-assets/sprint-wide.mp4" data-dark-wide="/brand-assets/sprint-wide-dark.mp4"
+        data-portrait="/brand-assets/sprint-portrait.mp4" data-dark-portrait="/brand-assets/sprint-portrait-dark.mp4"></video>
+    </div>
+  </div>
+  <header class="recruitment-copy">
+    <p class="application-organization" data-i18n="heroDescription">중앙대학교 실전창업학회 SERIAL</p>
+    <h1 id="recruitment-title" data-i18n="recruitmentTitle">{{title}}</h1>
+    <p class="recruitment-description"><span data-i18n="recruitmentDescriptionLead">큰 꿈을 가진 사람들과 끊임없는 시도로</span><br /><span data-i18n="recruitmentDescription">불가능에 도전할 기회</span></p>
+  </header>
+  <div class="recruitment-actions">
+    <div class="recruitment-countdown" hidden>
+      <button class="action-button recruitment-alert" type="button" data-open-preregistration aria-haspopup="dialog" aria-controls="preregistration-dialog" aria-expanded="false" data-i18n="recruitmentAlertAction">1기 모집 알림 받기</button>
+      <p class="countdown-heading">
+        <span id="countdown-label" data-i18n="opensIn">지원 시작까지</span>
+        <time datetime="{{opensAt}}"></time>
+      </p>
+      <div class="countdown-digits" role="timer" aria-labelledby="countdown-label">
+        <span><b>00</b><span data-i18n="days">일</span></span>
+        <span><b>00</b><span data-i18n="hours">시간</span></span>
+        <span><b>00</b><span data-i18n="minutes">분</span></span>
+        <span><b>00</b><span data-i18n="seconds">초</span></span>
+      </div>
+    </div>
+    <nav class="application-menu" aria-label="지원서 메뉴" data-i18n-aria="applicationMenu" hidden>
+      <a class="application-choice application-choice--write" href="/application/{{cohort}}/write" aria-labelledby="write-choice-title" aria-describedby="write-choice-description">
+        <span class="application-choice-copy">
+          <span class="application-choice-title" id="write-choice-title" data-i18n="writeApplication">지원서 작성하기</span>
+          <span class="application-choice-description" id="write-choice-description" data-i18n="writeChoiceDescription">로그인 없이 새 지원서를 작성하고 제출할 수 있습니다.</span>
+        </span>
+        <svg class="application-choice-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="application-choice" href="/application/{{cohort}}/edit" aria-labelledby="edit-choice-title" aria-describedby="edit-choice-description">
+        <span class="application-choice-copy">
+          <span class="application-choice-title" id="edit-choice-title" data-i18n="editMenu">지원서 수정</span>
+          <span class="application-choice-description" id="edit-choice-description" data-i18n="editChoiceDescription">제출할 때 입력한 이메일로 인증한 뒤 내용을 수정합니다.</span>
+        </span>
+        <svg class="application-choice-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </a>
+    </nav>
+  </div>
+  <button type="button" class="recruitment-playback" aria-label="배경 영상 재생" data-i18n-aria="backgroundPlayback" aria-pressed="false" hidden>
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.5 16 10 6 16.5Z"/></svg>
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg>
+  </button>
+</section>

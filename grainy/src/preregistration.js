@@ -1,8 +1,10 @@
 import { translations, normalizeLanguage } from './ver2-i18n.js';
+import applications from '../../content/applications.json' with { type: 'json' };
 
-export function mountPreregistration() {
+export function mountPreregistration(cohort = '2027-1') {
   const form = document.querySelector('[data-preregistration-form]');
   if (!form) return;
+  const { consentVersion } = applications.cohorts[cohort];
   let status = form.querySelector('[data-preregistration-status]');
   let submit = form.querySelector('[type="submit"]');
   const success = document.querySelector('[data-preregistration-success]');
@@ -49,7 +51,7 @@ export function mountPreregistration() {
         headers: { 'content-type': 'application/json' },
         credentials: 'same-origin',
         signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ name: fields.get('name'), email: fields.get('email'), phone: fields.get('phone'), consent: fields.get('consent') === 'on', consentVersion: '2027-1-v2', cohort: '2027-1' }),
+        body: JSON.stringify({ name: fields.get('name'), email: fields.get('email'), phone: fields.get('phone'), consent: fields.get('consent') === 'on', consentVersion, cohort }),
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) {

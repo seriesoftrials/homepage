@@ -1,8 +1,16 @@
 import type { NextConfig } from "next";
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { applicationPages, applicationWritePath, currentApplicationPath } from "./content/application-pages.mjs";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return ["/application", currentApplicationPath, "/write"].map(source => ({
+      source,
+      destination: applicationWritePath,
+      permanent: false,
+    }));
+  },
   // Preserve the original landing document and its native scroll behavior.
   rewrites() {
     const assets = readdirSync(resolve(process.cwd(), "grainy/public"), {
@@ -16,12 +24,18 @@ const nextConfig: NextConfig = {
     });
     return {
       beforeFiles: [
-        ...["/", "/index.html", "/ver2"].map((source) => ({
+        ...["/", "/index.html"].map((source) => ({
           source,
           destination: "/grainy/index.html",
         })),
+        { source: "/ver2", destination: "/grainy/ver2.html" },
         { source: "/intro", destination: "/grainy/intro.html" },
         { source: "/support", destination: "/grainy/support.html" },
+        ...applicationPages.map(({ path }) => ({
+          source: path,
+          destination: `/grainy${path}.html`,
+        })),
+        { source: "/application.js", destination: "/grainy/application.js" },
         { source: "/support.js", destination: "/grainy/support.js" },
         { source: "/ver2-hero.js", destination: "/grainy/ver2-hero.js" },
         { source: "/shadcn.css", destination: "/grainy/shadcn.css" },
