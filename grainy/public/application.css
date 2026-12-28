@@ -593,7 +593,11 @@
   .recruitment-copy { text-align: center; }
   .recruitment-actions { justify-items: center; }
   .recruitment-alert.action-button { margin-inline: auto; font-size: 15px; }
-  .home-recruitment .application-recruitment { gap: max(25svh, 43vw); }
+  .home-recruitment .application-recruitment {
+    --recruitment-actions-lift: clamp(8px, 4svh - 12px, 28px);
+    gap: calc(max(25svh, 43vw) - var(--recruitment-actions-lift));
+  }
+  .home-recruitment .recruitment-actions { margin-block-end: var(--recruitment-actions-lift); }
   .recruitment-copy .application-organization { font-size: 17px; margin-bottom: 12px; }
   .recruitment-copy h1 { font-size: clamp(32px, calc(11vw - 8px), 48px); }
   .recruitment-description { margin: 14px auto 0; font-size: 17px; }

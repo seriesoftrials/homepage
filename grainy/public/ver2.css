@@ -536,6 +536,9 @@ html[lang="en"] .cycle-labels { font: 28px/1 "Newsreader", serif; letter-spacing
 .past-event-grid { --event-card-gap: clamp(16px, 2.2vw, 28px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--event-card-gap); }
 .events-section .section-heading { display: block; margin-bottom: clamp(20px, 3vw, 32px); text-align: center; }
 .past-event { position: relative; display: grid; flex-basis: calc((100% - 2 * var(--event-card-gap)) / 3); align-content: start; gap: 16px; }
+@media (min-width: 701px) {
+  .past-event:only-child { flex-basis: min(100%, clamp(300px, 32vw, 360px)); }
+}
 .past-event.site-card { border-radius: 24px; background-color: var(--inset-surface); box-shadow: 0 12px 28px rgb(0 0 0 / .08); }
 .past-event.is-reveal-pending { opacity: 0; }
 .past-event-media { overflow: hidden; border-radius: 12px; }
@@ -546,13 +549,9 @@ html[lang="en"] .cycle-labels { font: 28px/1 "Newsreader", serif; letter-spacing
 .past-event-copy .site-card-description { --card-description-leading: 1.55em; margin-top: 10px; }
 .card-detail-trigger { position: absolute; z-index: 1; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
 :root .card-detail-trigger:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-.card-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.card-detail-heading svg { flex: none; color: var(--body); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card-detail-heading svg { transition: transform 180ms var(--nav-ease); }
   .past-event-poster { transition: transform 320ms var(--nav-ease); }
   .past-event:has(> .card-detail-trigger:hover) .past-event-poster { transform: scale(1.1); }
-  .past-event:has(> .card-detail-trigger:hover) .card-detail-heading svg { transform: translateX(2px); }
 }
 .benefit-list {
   display: grid;
