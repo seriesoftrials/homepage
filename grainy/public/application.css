@@ -46,6 +46,9 @@
   margin: calc(-1 * (var(--frame) + var(--safe-top))) calc(-1 * var(--page-gutter-right)) 0 calc(-1 * var(--page-gutter-left));
 }
 .home-recruitment .site-sections {
+  --section-gap: max(var(--recruitment-card-left), var(--recruitment-card-right));
+  gap: var(--section-gap);
+  margin-top: var(--section-gap);
   margin-left: calc(var(--recruitment-card-left) - var(--page-gutter-left));
   margin-right: calc(var(--recruitment-card-right) - var(--page-gutter-right));
 }
