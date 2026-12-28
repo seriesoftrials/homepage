@@ -41,7 +41,6 @@
 .preregistration-content [data-slot="input"] { background: var(--background); }
 .preregistration-content [data-slot="button"] { font-size: 14px; font-weight: 500; }
 .preregistration-content [data-slot="checkbox"] { margin-top: 0; }
-.preregistration-content [data-slot="checkbox"]:focus { outline: none; }
 .preregistration-content [data-slot="checkbox-indicator"] { animation: consent-check-in 160ms ease-out both; }
 .preregistration-content [data-slot="checkbox-indicator"] path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: consent-check-draw 300ms 40ms linear both; }
 @keyframes consent-check-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }

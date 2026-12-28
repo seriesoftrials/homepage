@@ -122,7 +122,6 @@ html:has(> .home-page) {
 .home-ribbon__canvas { visibility: hidden; }
 .home-ribbon.is-ready .home-ribbon__canvas { visibility: visible; }
 .home-ribbon.is-ready .home-ribbon__poster { visibility: hidden; }
-.home-ribbon:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
 
 .home-heading {
   position: relative;

@@ -1,3 +1,5 @@
+@import url("/keyboard-focus.css");
+
 @font-face {
   font-family: "Instrument Serif";
   font-style: normal;
@@ -83,11 +85,6 @@ button {
 
 a {
   text-decoration: none;
-}
-
-:focus-visible {
-  outline: 1px solid var(--ink);
-  outline-offset: 4px;
 }
 
 ::selection {
