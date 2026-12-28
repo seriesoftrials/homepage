@@ -152,8 +152,6 @@ main, .site-footer { position: relative; z-index: 1; }
 .content-shell { width: 100%; max-width: var(--content-width); min-width: 0; margin-inline: auto; }
 a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 button, summary { font: inherit; }
-a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
-:root .dialog-focus-return:focus { outline: none; }
 ::selection { color: var(--paper); background: var(--ink); }
 img { max-width: 100%; }
 .skip-link { position: fixed; z-index: 110; top: calc(10px + var(--safe-top)); left: var(--page-gutter-left); padding: 12px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); transform: translateY(calc(-160% - var(--safe-top))); }
@@ -310,7 +308,8 @@ html[lang="ja"] .about-statement, html[lang="zh-Hans"] .about-statement { word-b
 }
 .origin-preview > :not(.horizon) { max-width: calc(100% - 2 * var(--section-inset)); }
 .origin-headline { font: 400 clamp(27px, 4.2vw, 56px)/1.1 "Newsreader", serif; letter-spacing: -.045em; text-wrap: balance; }
-.origin-context { width: min(44em, 100%); margin: 0; color: var(--body); font-size: 16px; line-height: 1.85; letter-spacing: -.015em; text-wrap: balance; }
+.origin-context { display: grid; gap: .35em; width: min(44em, 100%); color: var(--body); font-size: 16px; line-height: 1.5; letter-spacing: -.015em; text-wrap: balance; }
+.origin-context p { margin: 0; }
 .origin-preview .text-link { min-height: 44px; margin-block: -10px; }
 html[lang="ko"] .origin-preview { word-break: keep-all; }
 
@@ -548,7 +547,7 @@ html[lang="en"] .cycle-labels { font: 28px/1 "Newsreader", serif; letter-spacing
 .past-event-status { margin: 0; font-weight: 500; }
 .past-event-copy .site-card-description { --card-description-leading: 1.55em; margin-top: 10px; }
 .card-detail-trigger { position: absolute; z-index: 1; inset: 0; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
-:root .card-detail-trigger:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.card-detail-trigger:focus-visible ~ .past-event-copy h3 { text-decoration: underline 2px; text-underline-offset: .22em; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .past-event-poster { transition: transform 320ms var(--nav-ease); }
   .past-event:has(> .card-detail-trigger:hover) .past-event-poster { transform: scale(1.1); }
@@ -844,7 +843,7 @@ html[lang="ko"] .curriculum-detail { word-break: keep-all; }
 .story-article .manifesto-title { margin: 0 0 20px; color: var(--ink); font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; line-height: 1.45; letter-spacing: -.035em; text-wrap: balance; }
 .story-article p { margin: 0 0 20px; color: var(--body); }
 .story-article .manifesto-section + .manifesto-section { margin-top: 56px; }
-.story-article .manifesto-quote { margin-top: 56px; font-size: 15px; }
+.story-article .manifesto-quote { margin-top: 56px; font-size: .9375em; }
 .story-article .signature { margin: 36px 0 0; color: var(--ink); font-weight: 600; }
 .story-article .signature-date { margin: 0; font-size: 13px; }
 html:not([lang="ko"]) .story-article { word-break: normal; }
@@ -1014,6 +1013,7 @@ html[lang="ja"] .about-statement { line-height: 1.45; }
   .join-art { max-width: none; }
   .join-section h2 { font-size: 36px; }
   .story-dialog .dialog-surface { inset: max(24px, calc(var(--safe-top) + 12px)) max(16px, var(--safe-right)) max(24px, calc(var(--safe-bottom) + 12px)) max(16px, var(--safe-left)); }
+  .story-article { font-size: 14px; }
   .dialog-surface { --dialog-head: 72px; border-radius: 26px; }
   .dialog-header { top: 10px; right: 10px; left: 10px; height: 52px; }
 }
@@ -1087,7 +1087,7 @@ html[lang="ja"] .about-statement { line-height: 1.45; }
 .preregistration-form { display: grid; gap: 20px; }
 .preregistration-field { display: grid; gap: 8px; font-size: 14px; }
 .preregistration-field input { width: 100%; min-width: 0; min-height: 48px; padding: 12px 14px; border: 1px solid #c9cac5; border-radius: 14px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
-.preregistration-field input:focus { outline: none; border-color: var(--primary, var(--ink)); }
+.preregistration-consent:has(:focus-visible) { text-decoration: underline 2px; text-underline-offset: .22em; }
 .preregistration-consent { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.7; color: var(--body); cursor: pointer; }
 .preregistration-consent .serial-checkbox { margin-top: 2px; }
 .preregistration-form .action-button { width: 100%; justify-content: center; font-size: 14px; }

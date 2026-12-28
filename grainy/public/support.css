@@ -44,7 +44,6 @@
 .support-peer-examples { margin-top: 28px; }
 .support-peer-examples h2 { font-size: 16px; }
 .support-peer-ticker { margin-block: 18px 20px; }
-.support-peer-ticker:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .support-peer-schools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 10px; margin: 0; padding: 0; list-style: none; }
 .support-peer-schools li,
 .support-cau-logo { display: grid; justify-items: center; align-content: start; gap: 6px; color: var(--body); font-size: 12px; line-height: 1.4; text-align: center; }

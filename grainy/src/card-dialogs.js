@@ -57,9 +57,6 @@ export function mountCardDialogs(preference) {
     animation?.cancel();
     clearTimeout(entry.revealTimer);
     animation = undefined;
-    const returnTarget = entry.trigger;
-    returnTarget.classList.add('dialog-focus-return');
-    returnTarget.addEventListener('blur', () => returnTarget.classList.remove('dialog-focus-return'), { once: true });
     entry.dialog.close();
     if (entry.id === 'origin-story') document.title = translations[normalizeLanguage(root.lang)].pageTitle;
     entry.trigger.setAttribute('aria-expanded', 'false');

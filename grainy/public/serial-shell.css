@@ -40,7 +40,8 @@
   font-size: 16px;
   line-height: 1.55;
 }
-.serial-shell .member-field input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.serial-shell .member-field input:focus { background-color: var(--keyboard-focus-surface); }
+:root .serial-shell :focus { outline: none; }
 .serial-shell .member-field input::placeholder { color: var(--body); opacity: 1; }
 .serial-shell .member-status:empty { display: none; }
 .serial-shell .member-status[data-state="error"] { color: var(--form-error-color); }
