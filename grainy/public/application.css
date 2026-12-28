@@ -191,8 +191,8 @@
   color: var(--paper);
 }
 .application-survey-options input:focus-visible + span {
-  outline: 1px solid rgb(var(--ink-rgb) / .46);
-  outline-offset: 2px;
+  text-decoration: underline 2px;
+  text-underline-offset: .22em;
 }
 @media (prefers-reduced-motion: no-preference) {
   .application-survey-options label span { transition: transform 160ms var(--nav-ease); }
@@ -503,17 +503,14 @@
     box-shadow var(--input-transition-duration) var(--nav-ease);
 }
 .application-form :is(input:not([type="checkbox"], [type="radio"]), textarea):focus {
-  outline: 1px solid transparent;
-  outline-offset: -2px;
   background: var(--input-focus-surface);
-  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / .22);
 }
 .application-form input[aria-invalid="true"], .application-form input[aria-invalid="true"]:focus {
   box-shadow: inset 0 0 0 1px var(--input-error-border);
 }
-.application-form input[type="checkbox"]:focus-visible {
-  outline: 1px solid rgb(var(--ink-rgb) / .46);
-  outline-offset: 1px;
+.application-agreement:has(:focus-visible) {
+  text-decoration: underline 2px;
+  text-underline-offset: .22em;
 }
 .application-form .application-agreement {
   display: flex;
@@ -570,7 +567,6 @@
 .application-form [data-form-message] { margin: 20px 0 0; font-size: 14px; line-height: 1.6; }
 .application-form .application-edit-link { margin-top: 16px; }
 @media (forced-colors: active) {
-  .application-form :is(input:not([type="checkbox"], [type="radio"]), textarea):focus { outline-color: Highlight; }
   .application-agreement .application-consent-checkbox { appearance: auto; }
   .application-consent-checkbox:checked + .application-consent-indicator { display: none; }
 }

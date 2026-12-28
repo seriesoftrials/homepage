@@ -2,6 +2,7 @@
 @import "lenis/dist/lenis.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "../grainy/public/keyboard-focus.css";
 
 @custom-variant dark (&:is(.dark *));
 

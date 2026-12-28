@@ -3,7 +3,6 @@
 :root.live-document[data-theme="dark"] { --page-edge: var(--surround); }
 .live-page { background-color: var(--page-edge); }
 input:not([type="radio"]), textarea { font: inherit; }
-input:not([type="radio"]):focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 h1, h2, p { margin: 0; }
 
 .masthead-brand, .masthead-actions, .connection { display: flex; align-items: center; gap: 8px; }
@@ -52,7 +51,6 @@ h2 { font-size: 21px; font-weight: 600; letter-spacing: -.035em; }
 .event-directory ol:empty { display: none; }
 .event-directory li { display: flex; align-items: center; padding-inline-end: 4px; border-radius: 12px; background: var(--inset-surface); }
 .event-directory li a { display: grid; flex: 1; min-width: 0; gap: 4px; padding: 12px; border-radius: 12px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
-.event-directory :is(li a, summary, button):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .event-directory li a span { color: var(--body); font-size: 13px; }
 .event-directory > button { justify-self: start; }
 .event-options { position: relative; flex: none; }
@@ -157,7 +155,7 @@ textarea { display: block; resize: vertical; min-height: 108px; }
 }
 .speaker-option:has(img) { padding-inline-start: 5px; }
 .speaker-option:has(:checked) { background: var(--ink); color: var(--paper); }
-.speaker-option:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.speaker-option:has(:focus-visible) { text-decoration: underline 2px; text-underline-offset: .22em; }
 .speaker-option img { display: block; width: 26px; height: 26px; border-radius: 50%; }
 .compose-meta, .feed-heading, .share-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .compose-submit { width: 100%; margin-top: 6px; font-size: 14px; }
@@ -304,7 +302,6 @@ body[data-view="join"] .posts {
   scroll-padding-block-start: var(--live-feed-inset);
 }
 body[data-view="join"] .posts:not(:empty) { padding-block-start: var(--live-feed-inset); }
-body[data-view="join"] .posts:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 14px; }
 body[data-view="join"] .post { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 body[data-view="join"] .post-text { font-size: 15px; font-weight: 500; }
 .reaction-pill {

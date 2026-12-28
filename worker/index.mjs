@@ -71,7 +71,16 @@ const worker = {
     const live = isLivePage(url.pathname) || url.pathname === "/live.html";
     assetUrl.pathname = live ? "/live.html" : pagePaths.get(url.pathname) || url.pathname;
     const asset = await env.ASSETS.fetch(new Request(assetUrl, request));
-    if (asset.status === 404) return env.BACKEND.fetch(request);
+    if (asset.status === 404) {
+      const response = await env.BACKEND.fetch(request);
+      if (request.method === "GET" && applicationPath === "/brand" &&
+          response.ok && response.headers.get("content-type")?.startsWith("text/html")) {
+        return new HTMLRewriter().on("head", {
+          element(head) { head.append('<link rel="stylesheet" href="/keyboard-focus.css">', { html: true }); },
+        }).transform(response);
+      }
+      return response;
+    }
 
     if (asset.headers.get("content-type")?.startsWith("image/") &&
         url.pathname !== "/og-image-v1.png" &&

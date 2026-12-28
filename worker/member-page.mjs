@@ -1,8 +1,8 @@
 const styles = `
   <script src="/serial-page-theme.js"></script>
-  <link rel="stylesheet" href="/action-button.css?v=3">
-  <link rel="stylesheet" href="/ver2.css?v=117">
-  <link rel="stylesheet" href="/serial-shell.css?v=3">
+  <link rel="stylesheet" href="/action-button.css?v=4">
+  <link rel="stylesheet" href="/ver2.css?v=216">
+  <link rel="stylesheet" href="/serial-shell.css?v=4">
 `;
 
 export function styleMemberPage(response, page) {

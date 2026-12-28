@@ -15,13 +15,14 @@ const output = resolve(root, "public/grainy");
 await mkdir(output, { recursive: true });
 execFileSync(process.execPath, [resolve(root, 'node_modules/@tailwindcss/cli/dist/index.mjs'), '-i', resolve(source, 'shadcn.css'), '-o', resolve(output, 'shadcn.css'), '--minify'], { cwd: root, stdio: 'inherit' });
 await cp(resolve(source, "public"), output, { recursive: true });
-const [template, intro, supportTemplate, live, japaneseFonts, siteCardStyles, css, sectionCaption] = await Promise.all([
+const [template, intro, supportTemplate, live, japaneseFonts, siteCardStyles, keyboardFocus, css, sectionCaption] = await Promise.all([
   readFile(resolve(source, "index.html"), "utf8"),
   readFile(resolve(source, "intro.html"), "utf8"),
   readFile(resolve(source, "support.html"), "utf8"),
   readFile(resolve(source, "live.html"), "utf8"),
   readFile(resolve(source, "public/fonts/pretendard-jp/font-face.css"), "utf8"),
   readFile(resolve(source, "components/site-card.css"), "utf8"),
+  readFile(resolve(source, "public/keyboard-focus.css"), "utf8"),
   readFile(resolve(source, "public/ver2.css"), "utf8"),
   readFile(resolve(source, "components/section-caption.html"), "utf8"),
 ]);
@@ -44,7 +45,7 @@ const recruitment = recruitmentTemplate
   .replace("{{title}}", applicationCopy(cohort).ko.recruitmentTitle);
 const homepage = applications.homepageRecruitment ? html
   .replace('class="intro-pending"', 'class="home-recruitment"')
-  .replace("<!-- HOME_RECRUITMENT_STYLES -->", '<link rel="stylesheet" href="/application.css?v=12" />')
+  .replace("<!-- HOME_RECRUITMENT_STYLES -->", '<link rel="stylesheet" href="/application.css?v=13" />')
   .replace(/<!-- HOME_HERO_START -->[\s\S]*?<!-- HOME_HERO_END -->/, () => recruitment.trim())
   : html;
 const story = buildStoryPage(homepage, intro);
@@ -102,7 +103,7 @@ await Promise.all([
   writeFile(resolve(output, "intro.html"), story),
   writeFile(resolve(output, "support.html"), support),
   writeFile(resolve(output, "live.html"), live),
-  writeFile(resolve(output, "ver2.css"), `${japaneseFonts}\n${siteCardStyles}\n${css}`),
+  writeFile(resolve(output, "ver2.css"), `${japaneseFonts}\n${siteCardStyles}\n${css}\n${keyboardFocus}`),
   build({
     entryPoints: ["ver2-hero", "support", "live", "application"].map(name => resolve(source, `src/${name}.js`)),
     outdir: output,

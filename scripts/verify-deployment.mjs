@@ -22,6 +22,7 @@ async function verify() {
     ["/", "index.html"], ["/ver2", "ver2.html"], ["/intro", "intro.html"],
     ["/support", "support.html"], ["/support.css", "support.css"], ["/support.js", "support.js"],
     ["/ver2.css", "ver2.css"], ["/ver2-hero.js", "ver2-hero.js"],
+    ["/keyboard-focus.css", "keyboard-focus.css"],
     ["/application.css", "application.css"], ["/application.js", "application.js"],
     ...availableApplications.map(({ path }) => [path, `${path.slice(1)}.html`]),
     ["/live/manage", "live.html"], ["/live.css", "live.css"], ["/live.js", "live.js"],
@@ -43,11 +44,14 @@ async function verify() {
     assert.equal(response.headers.get("location"), beforeOpening ? "/" : applicationWritePath, `${path} recruitment destination`);
     await response.body?.cancel();
   }
-  for (const path of ["/login", "/people", "/projects", "/brand"]) {
+  for (const path of ["/login", "/people", "/projects"]) {
     const response = await request(path);
     assert.equal(response.status, 200, `${path} backend status`);
     await response.body?.cancel();
   }
+  const brand = await request("/brand");
+  assert.equal(brand.status, 200, "/brand backend status");
+  assert.match(await brand.text(), /href="\/keyboard-focus\.css"/, "/brand loads the shared keyboard focus styles");
   for (const path of ["/members", "/updates"]) {
     const response = await request(path);
     assert.equal(response.status, 303, `${path} requires a session`);
