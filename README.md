@@ -22,8 +22,9 @@ The About essay and Support use the floating glass dialogs from the pre-restorat
 homepage, including browser-back dismissal, focus return and scroll restoration.
 Outer cards span the page; their content is centered at a maximum of 1120px.
 The proposed 2027 first semester runs from orientation on February 26 to Demo Day
-on June 25. Its 17 sessions span Cereal Project, Validation Project and Final
-Project. Exam breaks and additional workshops are separate from the session count.
+on June 25. Its 16 sessions span Cereal Project, Validation Project and Final
+Project. The validation presentation shares April 30 with Final Project team
+formation. Exam breaks and additional workshops are separate from the session count.
 Members then choose a startup internship, starting their own business, or
 helping run SERIAL.
 The site leaves detailed dates, eligibility and other pending recruitment terms

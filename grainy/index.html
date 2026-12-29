@@ -28,12 +28,12 @@
     <link rel="preload" href="/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/brand-assets/pretendard-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/action-button.css?v=4" />
-    <link rel="stylesheet" href="/ver2.css?v=216" />
+    <link rel="stylesheet" href="/ver2.css?v=218" />
     <link rel="stylesheet" href="/shadcn.css?v=6" />
     <link rel="stylesheet" href="/ver2-intro.css?v=8" />
     <!-- HOME_RECRUITMENT_STYLES -->
     <script src="/image-protection.js" defer></script>
-    <script src="/ver2-hero.js?v=146" type="module"></script>
+    <script src="/ver2-hero.js?v=147" type="module"></script>
     <title>SERIAL — 중앙대학교 실전창업학회</title>
   </head>
   <body>
@@ -402,26 +402,24 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. -->
         </section>
       </div>
     </main>
-    <dialog class="card-dialog card-detail-dialog curriculum-dialog" id="curriculum-project-dialog" aria-labelledby="curriculum-project-dialog-title">
+    <dialog class="card-dialog card-dialog--close-only card-detail-dialog curriculum-dialog" id="curriculum-project-dialog" aria-labelledby="curriculum-project-dialog-title">
       <div class="dialog-surface" data-dialog-surface tabindex="-1" autofocus>
-        <header class="dialog-header">
-          <h2 id="curriculum-project-dialog-title"><span data-i18n="curriculumFirstSemester">첫 학기</span> <span data-i18n="curriculumProjectTitle">실전 프로젝트</span></h2>
-          <button class="dialog-close" type="button" data-dialog-close aria-label="닫기" data-i18n-aria="closeDialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></button>
-        </header>
+        <span id="curriculum-project-dialog-title" hidden><span data-i18n="curriculumFirstSemester">첫 학기</span> <span data-i18n="curriculumProjectTitle">실전 프로젝트</span></span>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="닫기" data-i18n-aria="closeDialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></button>
         <div class="dialog-scroll" tabindex="0">
           <div class="card-detail-content curriculum-detail">
             <div class="curriculum-subheading" data-detail-part="overview">
               <h3 data-i18n="curriculumScheduleTitle">2027 1기 활동계획</h3>
-              <span data-i18n="curriculumScheduleSize">총 17회 · 24명 기준</span>
+              <span data-i18n="curriculumScheduleSize">총 16회 · 24명 기준</span>
               <p class="body-copy" data-i18n="curriculumScheduleDescription">첫 학기에는 세 가지 프로젝트를 진행합니다. 팀당 10만 원으로 첫 판매에 도전하고, 하나의 가설을 끝까지 검증한 뒤 직접 만든 제품을 데모데이에서 선보입니다.</p>
             </div>
             <ol class="curriculum-list" role="list">
               <li class="curriculum-project" data-detail-part="cereal">
-                <div>
-                  <div class="curriculum-project-heading"><h4 lang="en">Cereal Project</h4><span class="curriculum-team" data-i18n="curriculumCerealTeam">3인</span></div>
+                <div class="curriculum-project-intro">
+                  <div class="curriculum-project-heading"><h4 id="curriculum-cereal-title" lang="en">Cereal Project</h4><span class="curriculum-team" data-i18n="curriculumCerealTeam">3인</span></div>
                   <p data-i18n="curriculumCerealBody">팀당 10만 원으로 무엇을 얼마에 팔지 정하고 직접 고객을 만납니다. 매주 판매 결과를 비교하고, MT에서 비용을 뺀 수익과 다음에 바꿀 점을 발표합니다.</p>
                 </div>
-                <ol class="session-list" start="1" role="list">
+                <ol class="session-list" start="1" role="list" aria-labelledby="curriculum-cereal-title">
                   <li>
                     <span class="session-number">01</span>
                     <span class="session-date"><time datetime="2027-02-26">2.26</time> <span data-i18n="curriculumFriday">금</span></span>
@@ -450,79 +448,79 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. -->
                 </ol>
               </li>
               <li class="curriculum-project" data-detail-part="validation">
-                <div>
-                  <div class="curriculum-project-heading"><h4 lang="en">Validation Project</h4><span class="curriculum-team" data-i18n="curriculumValidationTeam">2인</span></div>
+                <div class="curriculum-project-intro">
+                  <div class="curriculum-project-heading"><h4 id="curriculum-validation-title" lang="en">Validation Project</h4><span class="curriculum-team" data-i18n="curriculumValidationTeam">2인</span></div>
                   <p data-i18n="curriculumValidationBody">팀마다 가설을 하나 세우고, 가설에 맞는 검증 방법과 판단 기준을 정합니다. 예상과 다른 결과까지 살펴본 뒤, 모은 근거를 바탕으로 결론을 내립니다.</p>
-                  <p class="curriculum-note" data-i18n="curriculumAprilNote">4월 세션의 주제 순서는 곧 확정될 예정입니다.</p>
+                  <p class="curriculum-note" data-i18n="curriculumValidationNote">검증 강의의 주제 순서는 예시입니다.</p>
                 </div>
-                <ol class="session-list" start="6" role="list">
+                <ol class="session-list" start="6" role="list" aria-labelledby="curriculum-validation-title">
                   <li>
                     <span class="session-number">06</span>
-                    <span class="session-date"><time datetime="2027-04-02">4.02</time> <span data-i18n="curriculumFriday">금</span></span>
+                    <span class="session-date"><time datetime="2027-03-30">3.30</time> <span data-i18n="curriculumTuesday">화</span></span>
                     <span data-i18n="curriculumBusinessModel">비즈니스 모델</span><span class="session-topic" data-i18n="curriculumLectureOne">기초 강의 ①</span>
                   </li>
                   <li>
                     <span class="session-number">07</span>
-                    <span class="session-date"><time datetime="2027-04-06">4.06</time> <span data-i18n="curriculumTuesday">화</span></span>
+                    <span class="session-date"><time datetime="2027-04-02">4.02</time> <span data-i18n="curriculumFriday">금</span></span>
                     <span data-i18n="curriculumCaseStudy">사례 분석</span><span class="session-topic" data-i18n="curriculumLectureTwo">기초 강의 ②</span>
                   </li>
                   <li>
                     <span class="session-number">08</span>
-                    <span class="session-date"><time datetime="2027-04-09">4.09</time> <span data-i18n="curriculumFriday">금</span></span>
+                    <span class="session-date"><time datetime="2027-04-06">4.06</time> <span data-i18n="curriculumTuesday">화</span></span>
                     <span data-i18n="curriculumInterview">고객 인터뷰</span><span class="session-topic" data-i18n="curriculumLectureThree">기초 강의 ③</span>
                   </li>
                   <li>
                     <span class="session-number">09</span>
-                    <span class="session-date"><time datetime="2027-04-13">4.13</time> <span data-i18n="curriculumTuesday">화</span></span>
-                    <span data-i18n="curriculumProblem">문제 정의</span><span class="session-topic" data-i18n="curriculumLectureFour">기초 강의 ④</span>
+                    <span class="session-date"><time datetime="2027-04-09">4.09</time> <span data-i18n="curriculumFriday">금</span></span>
+                    <span data-i18n="curriculumProblem">문제 정의와 검증</span><span class="session-topic" data-i18n="curriculumLectureFour">기초 강의 ④</span>
                   </li>
+                  <li class="session-break"><span class="session-date"><time datetime="2027-04-16">4.16</time> · <time datetime="2027-04-23">4.23</time></span><span data-i18n="curriculumMidtermTitle">중간고사 휴회</span></li>
                   <li>
-                    <span class="session-number">10</span>
-                    <span class="session-date"><time datetime="2027-04-16">4.16</time> <span data-i18n="curriculumFriday">금</span></span>
-                    <span data-i18n="curriculumHypothesis">가설 검증</span><span class="session-topic" data-i18n="curriculumAnalysis">결과 분석</span>
+                    <span class="session-number" aria-hidden="true">◎</span>
+                    <span class="session-date"><time datetime="2027-04-30">4.30</time> <span data-i18n="curriculumFriday">금</span></span>
+                    <span data-i18n="curriculumValidationPresentation">검증 결과 발표</span><span class="session-topic" data-i18n="curriculumFeedback">피드백</span>
                   </li>
-                  <li>
-                    <span class="session-number">11</span>
-                    <span class="session-date"><time datetime="2027-04-20">4.20</time> <span data-i18n="curriculumTuesday">화</span></span>
-                    <span data-i18n="curriculumValidationReview">검증 리뷰</span><span class="session-topic" data-i18n="curriculumNextStep">다음 행동 결정</span>
-                  </li>
-                  <li class="session-break"><span class="session-date"><time datetime="2027-04-23">4.23</time> · <time datetime="2027-04-30">4.30</time></span><span data-i18n="curriculumMidtermTitle">중간고사 휴회</span></li>
                 </ol>
               </li>
               <li class="curriculum-project" data-detail-part="final">
-                <div>
-                  <div class="curriculum-project-heading"><h4 lang="en">Final Project</h4><span class="curriculum-team" data-i18n="curriculumFinalTeam">4인</span></div>
+                <div class="curriculum-project-intro">
+                  <div class="curriculum-project-heading"><h4 id="curriculum-final-title" lang="en">Final Project</h4><span class="curriculum-team" data-i18n="curriculumFinalTeam">4인</span></div>
                   <p data-i18n="curriculumFinalProjectBody">직접 만든 제품을 고객에게 팔고 구매 이유를 살펴봅니다. 판매 실적과 필요한 투자·협력 내용을 IR 자료에 담고, 데모데이에서 제품을 시연합니다.</p>
                 </div>
-                <ol class="session-list" start="12" role="list">
+                <ol class="session-list" start="10" role="list" aria-labelledby="curriculum-final-title">
                   <li>
-                    <span class="session-number">12</span>
-                    <span class="session-date"><time datetime="2027-05-07">5.07</time> <span data-i18n="curriculumFriday">금</span></span>
+                    <span class="session-number">10</span>
+                    <span class="session-date"><time datetime="2027-04-30">4.30</time> <span data-i18n="curriculumFriday">금</span></span>
                     <span data-i18n="curriculumTeamBuilding">팀 빌딩</span><span class="session-topic" data-i18n="curriculumCoFounder">YC 공동창업자 질문지</span>
                   </li>
                   <li>
-                    <span class="session-number">13</span>
-                    <span class="session-date"><time datetime="2027-05-14">5.14</time> <span data-i18n="curriculumFriday">금</span></span>
+                    <span class="session-number">11</span>
+                    <span class="session-date"><time datetime="2027-05-07">5.07</time> <span data-i18n="curriculumFriday">금</span></span>
                     <span lang="en">Idea Seeking</span><span class="session-topic" data-i18n="curriculumBusinessPlan">사업 계획 리뷰</span>
                   </li>
                   <li>
-                    <span class="session-number">14</span>
+                    <span class="session-number">12</span>
+                    <span class="session-date"><time datetime="2027-05-14">5.14</time> <span data-i18n="curriculumFriday">금</span></span>
+                    <span data-i18n="curriculumCustomerValidation">고객 검증</span><span class="session-topic" data-i18n="curriculumFirstCustomerReview">첫 고객 반응 리뷰</span>
+                  </li>
+                  <li>
+                    <span class="session-number">13</span>
                     <span class="session-date"><time datetime="2027-05-21">5.21</time> <span data-i18n="curriculumFriday">금</span></span>
                     <span data-i18n="curriculumBuild">만들기</span><span class="session-topic" data-i18n="curriculumBuildReview">제품 제작 과정 리뷰</span>
                   </li>
                   <li>
-                    <span class="session-number">15</span>
+                    <span class="session-number">14</span>
                     <span class="session-date"><time datetime="2027-05-28">5.28</time> <span data-i18n="curriculumFriday">금</span></span>
                     <span data-i18n="curriculumSell">팔기</span><span class="session-topic" data-i18n="curriculumSellReview">마케팅과 세일즈 리뷰</span>
                   </li>
                   <li>
-                    <span class="session-number">16</span>
+                    <span class="session-number">15</span>
                     <span class="session-date"><time datetime="2027-06-04">6.04</time> <span data-i18n="curriculumFriday">금</span></span>
                     <span lang="en">IR Deck</span><span class="session-topic" data-i18n="curriculumPitch">스토리텔링</span>
                   </li>
                   <li class="session-break"><span class="session-date"><time datetime="2027-06-11">6.11</time> · <time datetime="2027-06-18">6.18</time></span><span data-i18n="curriculumFinalsTitle">기말고사 휴회</span></li>
                   <li>
-                    <span class="session-number">17</span>
+                    <span class="session-number">16</span>
                     <span class="session-date"><time datetime="2027-06-25">6.25</time> <span data-i18n="curriculumFriday">금</span></span>
                     <span lang="en">Demo Day</span><span class="session-topic" data-i18n="curriculumDemoBody">제품 시연과 발표</span>
                   </li>

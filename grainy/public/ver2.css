@@ -752,8 +752,9 @@ html[lang="ko"] :is(.curriculum-transition h3, .curriculum-choices p, .curriculu
 .curriculum-subheading span { color: var(--body); font-size: 13px; }
 .curriculum-subheading .body-copy { flex-basis: 100%; margin-bottom: 6px; text-wrap: balance; }
 .curriculum-list, .session-list, .curriculum-workshops { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.curriculum-project, .curriculum-workshops { padding: clamp(18px, 2.5vw, 32px); border-radius: 14px; background: var(--inset-surface); }
-.curriculum-project { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(24px, 5vw, 72px); }
+.curriculum-list { gap: clamp(28px, 3vw, 40px); }
+.curriculum-project-intro { max-width: 680px; margin-bottom: 16px; }
+.session-list, .curriculum-workshops { padding: clamp(18px, 2.5vw, 32px); border-radius: 14px; background: var(--inset-surface); }
 .curriculum-team { padding: 4px 9px; border-radius: 99px; background: rgb(var(--ink-rgb) / .07); font-size: 12px; font-weight: 500; }
 .curriculum-project-heading + p, .curriculum-workshops p { margin: 12px 0 0; color: var(--body); font-size: 14px; line-height: 1.75; text-wrap: pretty; }
 html[lang="ko"] .curriculum-detail { word-break: keep-all; }
@@ -780,6 +781,7 @@ html[lang="ko"] .curriculum-detail { word-break: keep-all; }
 #awake-dialog .dialog-surface, .curriculum-dialog .dialog-surface { width: min(100%, 1040px); }
 .curriculum-dialog .dialog-surface { max-height: min(100%, 88dvh); }
 .card-detail-content { padding: calc(var(--dialog-head) + 16px) clamp(20px, 4vw, 36px) clamp(24px, 4vw, 36px); }
+.curriculum-dialog .curriculum-detail { padding-block-start: 28px; }
 .event-detail-content {
   display: grid;
   align-items: start;
@@ -824,8 +826,6 @@ html[lang="ko"] .curriculum-detail { word-break: keep-all; }
   .event-photo-grid figure:nth-child(-n + 2),
   .event-photo-grid figure:nth-last-child(-n + 2) { grid-column: span 3; }
 }
-.dialog-header { position: absolute; z-index: 3; top: 14px; right: 14px; left: 14px; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 8px 0 18px; border: 1px solid rgb(var(--ink-rgb) / .08); border-radius: 28px; background: var(--nav-surface); -webkit-backdrop-filter: blur(28px) saturate(1.25); backdrop-filter: blur(28px) saturate(1.25); box-shadow: 0 8px 30px rgb(13 21 48 / .05); }
-.dialog-header h2 { flex: 1; min-width: 0; margin: 0; color: var(--ink); font-size: 14px; font-weight: 500; }
 .dialog-close { display: grid; flex: 0 0 40px; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: rgb(var(--ink-rgb) / .045); cursor: pointer; transition: background-color 160ms ease, transform 160ms var(--nav-ease); }
 .dialog-close:hover { background: rgb(var(--ink-rgb) / .1); }
 .dialog-close:active { transform: scale(.94); }
@@ -834,9 +834,9 @@ html[lang="ko"] .curriculum-detail { word-break: keep-all; }
 .card-dialog--close-only .dialog-close { position: absolute; z-index: 3; inset-block-start: 16px; inset-inline-end: 16px; background: var(--nav-surface); }
 .card-dialog--close-only .dialog-close:hover { background: color-mix(in srgb, var(--nav-surface) 90%, var(--ink)); }
 .card-dialog--close-only .dialog-scroll { -webkit-mask-image: none; mask-image: none; }
-.dialog-header, .dialog-scroll { opacity: 1; transition: opacity 140ms ease; }
-.card-dialog[data-state="opening"] .dialog-header, .card-dialog[data-state="opening"] .dialog-scroll,
-.card-dialog[data-state="closing"] .dialog-header, .card-dialog[data-state="closing"] .dialog-scroll { opacity: 0; }
+.dialog-scroll { opacity: 1; transition: opacity 140ms ease; }
+.card-dialog[data-state="opening"] .dialog-scroll,
+.card-dialog[data-state="closing"] .dialog-scroll { opacity: 0; }
 .story-article { padding: calc(var(--dialog-head) + clamp(20px, 4vw, 40px)) clamp(20px, 5vw, 48px) 72px; font-size: 16px; line-height: 1.9; word-break: keep-all; overflow-wrap: anywhere; }
 .story-cover { margin: 0 0 32px; }
 .story-cover img { display: block; width: 100%; height: auto; }
@@ -892,7 +892,6 @@ html[lang="ja"] .about-statement { line-height: 1.45; }
 @media (max-width: 900px) {
   .cycle-actions { font-size: 16px; }
   .hero-nav { gap: 17px; }
-  .curriculum-project { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
   :root { --section-inset: 25px; }
@@ -998,6 +997,8 @@ html[lang="ja"] .about-statement { line-height: 1.45; }
   .curriculum-merge .mobile-stem { display: inline; vector-effect: non-scaling-stroke; stroke-width: 1; }
   .curriculum-dialog .dialog-surface { max-height: 100%; }
   .curriculum-dialog .card-detail-content { padding-inline: 14px; }
+  .curriculum-project-heading,
+  .curriculum-detail > .curriculum-subheading:first-child { padding-inline-end: 56px; }
   .event-content { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   /* Let the card stop with touch scrolling while keeping some space below it. */
   .section-tile.event-section { --event-motion-room: 12px; --event-motion-duration: 0ms; --event-overlap: clamp(0px, calc(100svh - max(352px, var(--event-hero-clearance, 352px))), 552px); width: calc(100% - 16px); padding: 24px 20px; border-radius: 24px; }
@@ -1015,7 +1016,6 @@ html[lang="ja"] .about-statement { line-height: 1.45; }
   .story-dialog .dialog-surface { inset: max(24px, calc(var(--safe-top) + 12px)) max(16px, var(--safe-right)) max(24px, calc(var(--safe-bottom) + 12px)) max(16px, var(--safe-left)); }
   .story-article { font-size: 14px; }
   .dialog-surface { --dialog-head: 72px; border-radius: 26px; }
-  .dialog-header { top: 10px; right: 10px; left: 10px; height: 52px; }
 }
 @media (max-width: 480px) {
   .curriculum-diagram { --ridge-height: clamp(84px, 23vw, 108px); }
@@ -1069,7 +1069,7 @@ html[lang="ja"] .about-statement { line-height: 1.45; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root body::before { animation: none; transform: none; }
-  .dialog-header, .dialog-scroll, .card-dialog::backdrop, .dialog-close { transition: none; }
+  .dialog-scroll, .card-dialog::backdrop, .dialog-close { transition: none; }
   .hero-ribbon-poster, .hero-ribbon-canvas { transition: none; }
   .dialog-close:active { transform: none; }
   .spirit-art::after { animation: none; transform: none; }
