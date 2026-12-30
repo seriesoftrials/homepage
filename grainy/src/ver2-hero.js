@@ -59,8 +59,8 @@ mountCourseContours(document.querySelector('.course-terrain'), reducedMotion);
 mountMemberReveal(peopleGrid, reducedMotion);
 benefitCards.forEach((card, index) => {
   mountViewportReveal(card, reducedMotion, () => {
-    const stacked = matchMedia('(max-width: 700px)').matches;
-    return [animateReveal(card, 'translateY(20px)', 480, stacked ? 0 : index * 85)];
+    const stagger = parseFloat(getComputedStyle(card).getPropertyValue('--benefit-reveal-stagger'));
+    return [animateReveal(card, 'translateY(20px)', 480, index * stagger)];
   });
 });
 for (const card of document.querySelectorAll('.past-event')) {
