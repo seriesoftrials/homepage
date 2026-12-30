@@ -28,16 +28,17 @@
     <link rel="preload" href="/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/brand-assets/pretendard-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/action-button.css?v=4" />
-    <link rel="stylesheet" href="/ver2.css?v=218" />
+    <link rel="stylesheet" href="/ver2.css?v=221" />
     <link rel="stylesheet" href="/shadcn.css?v=6" />
     <link rel="stylesheet" href="/ver2-intro.css?v=8" />
     <!-- HOME_RECRUITMENT_STYLES -->
     <script src="/image-protection.js" defer></script>
-    <script src="/ver2-hero.js?v=147" type="module"></script>
+    <script src="/ver2-hero.js?v=148" type="module"></script>
     <title>SERIAL — 중앙대학교 실전창업학회</title>
   </head>
   <body>
     <a class="skip-link" href="#about" data-i18n="skipLabel">본문으로 바로 가기</a>
+    <div class="home-layout">
     <header class="hero-header" data-page-nav>
       <a class="brand" href="#top" aria-label="SERIAL 맨 위로" data-i18n-aria="homeLabel"><img src="/nav-ribbon-rest.png" alt="" width="40" height="40" /><span data-nav-ribbon aria-hidden="true"><canvas></canvas></span></a>
       <nav class="hero-nav" aria-label="사이트 메뉴" data-i18n-aria="mainNavigation"><a href="#about" data-section-link="about" data-i18n="about">소개</a>
@@ -402,11 +403,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. -->
         </section>
       </div>
     </main>
-    <dialog class="card-dialog card-dialog--close-only card-detail-dialog curriculum-dialog" id="curriculum-project-dialog" aria-labelledby="curriculum-project-dialog-title">
+    </div>
+    <dialog class="card-dialog card-dialog--close-only card-detail-dialog curriculum-dialog reading-dialog" id="curriculum-project-dialog" aria-labelledby="curriculum-project-dialog-title">
+      <div class="reading-resize" data-reading-resize role="separator" tabindex="0" aria-orientation="vertical" aria-controls="curriculum-project-content" aria-label="읽기 영역 너비 조절" data-i18n-aria="readingPanelResize"></div>
       <div class="dialog-surface" data-dialog-surface tabindex="-1" autofocus>
         <span id="curriculum-project-dialog-title" hidden><span data-i18n="curriculumFirstSemester">첫 학기</span> <span data-i18n="curriculumProjectTitle">실전 프로젝트</span></span>
+        <span class="reading-panel-title" aria-hidden="true" data-i18n="curriculum">커리큘럼</span>
         <button class="dialog-close" type="button" data-dialog-close aria-label="닫기" data-i18n-aria="closeDialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></button>
-        <div class="dialog-scroll" tabindex="0">
+        <div class="dialog-scroll" id="curriculum-project-content" tabindex="0">
           <div class="card-detail-content curriculum-detail">
             <div class="curriculum-subheading" data-detail-part="overview">
               <h3 data-i18n="curriculumScheduleTitle">2027 1기 활동계획</h3>
@@ -609,10 +613,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. -->
         </div>
       </div>
     </dialog>
-    <dialog class="card-dialog card-dialog--close-only story-dialog" id="origin-story" aria-label="우리가 시작한 이유" data-i18n-aria="originLink">
+    <dialog class="card-dialog card-dialog--close-only story-dialog reading-dialog" id="origin-story" aria-label="우리가 시작한 이유" data-i18n-aria="originLink">
+      <div class="reading-resize" data-reading-resize role="separator" tabindex="0" aria-orientation="vertical" aria-controls="origin-story-content" aria-label="읽기 영역 너비 조절" data-i18n-aria="readingPanelResize"></div>
       <div class="dialog-surface" data-dialog-surface tabindex="-1" autofocus>
+        <span class="reading-panel-title" aria-hidden="true" data-i18n="originLink">우리가 시작한 이유</span>
         <button class="dialog-close" type="button" data-dialog-close aria-label="닫기" data-i18n-aria="closeDialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></button>
-        <div class="dialog-scroll" tabindex="0"><div class="story-article"><figure class="story-cover"><img src="/endurance.png" alt="얼음 사이에 멈춰 선 범선" width="1440" height="816" loading="lazy" decoding="async" /></figure><!-- SPIRIT_ORIGIN_ARTICLE --></div></div>
+        <div class="dialog-scroll" id="origin-story-content" tabindex="0"><div class="story-article"><figure class="story-cover"><img src="/endurance.png" alt="얼음 사이에 멈춰 선 범선" width="1440" height="816" loading="lazy" decoding="async" /></figure><!-- SPIRIT_ORIGIN_ARTICLE --></div></div>
       </div>
     </dialog>
     <dialog class="card-dialog card-dialog--close-only preregistration-dialog" id="preregistration-dialog" aria-labelledby="preregistration-title">
