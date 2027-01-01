@@ -45,7 +45,7 @@ const recruitment = recruitmentTemplate
   .replace("{{title}}", applicationCopy(cohort).ko.recruitmentTitle);
 const homepage = applications.homepageRecruitment ? html
   .replace('class="intro-pending"', 'class="home-recruitment"')
-  .replace("<!-- HOME_RECRUITMENT_STYLES -->", '<link rel="stylesheet" href="/application.css?v=13" />')
+  .replace("<!-- HOME_RECRUITMENT_STYLES -->", '<link rel="stylesheet" href="/application.css?v=14" />')
   .replace(/<!-- HOME_HERO_START -->[\s\S]*?<!-- HOME_HERO_END -->/, () => recruitment.trim())
   : html;
 const story = buildStoryPage(homepage, intro);
