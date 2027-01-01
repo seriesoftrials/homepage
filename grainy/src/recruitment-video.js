@@ -55,10 +55,12 @@ export function mountRecruitmentVideo(art, controls) {
   const section = art.closest('.application-recruitment');
   const video = art.querySelector('video');
   const root = document.documentElement;
-  const narrow = matchMedia('(max-aspect-ratio: 1/1), (max-width: 660px)');
+  const layout = section.closest('.home-layout');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const playback = section.querySelector('.recruitment-playback');
   controls.prepend(playback);
+  const usesPortraitLayout = () => getComputedStyle(section).getPropertyValue('--recruitment-video-layout').trim() === 'portrait';
+  let portrait = usesPortraitLayout();
   let enabled = !reduced.matches && !navigator.connection?.saveData;
   let inView = !window.IntersectionObserver;
   let currentSrc;
@@ -73,7 +75,7 @@ export function mountRecruitmentVideo(art, controls) {
 
   function syncPlayback() {
     const dark = root.dataset.theme === 'dark';
-    const src = narrow.matches
+    const src = portrait
       ? (dark ? video.dataset.darkPortrait : video.dataset.portrait)
       : (dark ? video.dataset.darkWide : video.dataset.wide);
     if (src !== currentSrc) video.classList.remove('is-ready');
@@ -125,7 +127,14 @@ export function mountRecruitmentVideo(art, controls) {
     enabled = !reduced.matches && !navigator.connection?.saveData;
     syncPlayback();
   });
-  narrow.addEventListener('change', syncPlayback);
+  if (layout) {
+    new ResizeObserver(() => {
+      const nextPortrait = usesPortraitLayout();
+      if (portrait === nextPortrait) return;
+      portrait = nextPortrait;
+      syncPlayback();
+    }).observe(layout);
+  }
   new MutationObserver(syncPlayback).observe(root, { attributeFilter: ['data-theme'] });
   document.addEventListener('visibilitychange', syncPlayback);
   if (window.IntersectionObserver) {
