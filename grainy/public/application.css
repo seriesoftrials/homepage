@@ -30,12 +30,12 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, min(46vw, 690px));
+  grid-template-columns: minmax(0, min(46cqi, 690px));
   align-content: center;
   gap: clamp(28px, 5svh, 56px);
   min-height: 100svh;
   min-height: 100dvh;
-  padding: calc(108px + var(--safe-top)) 8vw calc(64px + var(--safe-bottom));
+  padding: calc(108px + var(--safe-top)) 8cqi calc(64px + var(--safe-bottom));
 }
 .home-recruitment {
   --recruitment-card-inset: clamp(12px, 2.5vw, 28px);
@@ -124,7 +124,7 @@
 }
 .recruitment-copy h1 {
   margin: 0;
-  font-size: clamp(32px, calc(5.35vw - 8px), 64px);
+  font-size: clamp(32px, calc(5.35cqi - 8px), 64px);
   font-weight: 520;
   line-height: 1.12;
   letter-spacing: -.055em;
@@ -135,7 +135,7 @@
 .recruitment-description {
   max-width: 22em;
   margin: 22px 0 0;
-  font-size: clamp(16px, 1.4vw, 20px);
+  font-size: clamp(16px, 1.4cqi, 20px);
   line-height: 1.55;
   letter-spacing: -.02em;
   word-break: keep-all;
@@ -271,7 +271,7 @@
 .application-actions { margin-top: 40px; }
 .recruitment-countdown {
   container-type: inline-size;
-  width: min(100%, clamp(330px, 32vw, 480px));
+  width: min(100%, clamp(330px, 32cqi, 480px));
 }
 .recruitment-alert.action-button { display: flex; width: fit-content; margin-block: -14px clamp(30px, calc(2.3svh + 14px), 38px); }
 .countdown-heading {
@@ -571,14 +571,16 @@
   .application-consent-checkbox:checked + .application-consent-indicator { display: none; }
 }
 /* The portrait crop leaves space above and below the stride. */
-@media (max-aspect-ratio: 1/1), (max-width: 660px) {
+@container home (max-width: 720px) {
   .application-recruitment {
+    --recruitment-video-layout: portrait;
+    --recruitment-actions-lift: clamp(8px, 4svh - 12px, 28px);
     grid-template-columns: minmax(0, 1fr);
     align-content: space-between;
     justify-items: center;
-    padding: calc(clamp(88px, 12svh, 132px) + var(--safe-top)) max(18px, 5vw)
+    padding: calc(clamp(88px, 12svh, 132px) + var(--safe-top)) max(18px, 5cqi)
       calc(clamp(22px, 6svh, 72px) + var(--safe-bottom));
-    gap: max(34svh, 49vw);
+    gap: calc(max(25svh, 43cqi) - var(--recruitment-actions-lift));
   }
   .recruitment-art {
     --sprint-position: 50% 47%;
@@ -587,30 +589,24 @@
   }
   .recruitment-art::after { display: none; }
   .recruitment-copy { text-align: center; }
-  .recruitment-actions { justify-items: center; }
+  .recruitment-actions { justify-items: center; margin-block-end: var(--recruitment-actions-lift); }
   .recruitment-alert.action-button { margin-inline: auto; font-size: 15px; }
-  .home-recruitment .application-recruitment {
-    --recruitment-actions-lift: clamp(8px, 4svh - 12px, 28px);
-    gap: calc(max(25svh, 43vw) - var(--recruitment-actions-lift));
-  }
-  .home-recruitment .recruitment-actions { margin-block-end: var(--recruitment-actions-lift); }
   .recruitment-copy .application-organization { font-size: 17px; margin-bottom: 12px; }
-  .recruitment-copy h1 { font-size: clamp(32px, calc(11vw - 8px), 48px); }
+  .recruitment-copy h1 { font-size: clamp(32px, calc(11cqi - 8px), 48px); }
   .recruitment-description { margin: 14px auto 0; font-size: 17px; }
   .application-choice { padding: 15px 18px; gap: 8px; }
   .application-choice-title { font-size: 17px; }
   .application-choice-description { font-size: 12px; }
 }
-@media (min-width: 661px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 1/1) {
-  .application-recruitment {
-    padding-block: calc(9svh + var(--safe-top)) calc(3svh + var(--safe-bottom));
+@media (max-height: 740px) {
+  @container home (max-width: 720px) {
+    .recruitment-art { --sprint-position: 50% 30%; }
   }
 }
-@media (max-width: 660px) and (max-height: 740px) {
-  .recruitment-art { --sprint-position: 50% 30%; }
-}
-@media (max-width: 380px) and (max-height: 615px) {
-  .recruitment-art { --sprint-position: 50% 10%; }
+@media (max-height: 615px) {
+  @container home (max-width: 380px) {
+    .recruitment-art { --sprint-position: 50% 10%; }
+  }
 }
 @media (max-height: 730px) {
   .recruitment-copy .application-organization { font-size: 16px; margin-bottom: 8px; }
@@ -618,17 +614,21 @@
   .application-choice { padding: 12px 16px; }
   .application-choice-title { font-size: 16px; }
 }
-@media (max-width: 660px) and (max-height: 730px) {
-  .recruitment-description { font-size: 16px; }
+@media (max-height: 730px) {
+  @container home (max-width: 720px) {
+    .recruitment-description { font-size: 16px; }
+  }
 }
 @media (max-height: 615px) {
   .application-recruitment { padding-block: calc(80px + var(--safe-top)) calc(18px + var(--safe-bottom)); }
   .application-choice-description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .application-choice-copy { gap: 0; }
 }
-@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
-  .application-recruitment { gap: 18px; }
-  .recruitment-copy h1 { font-size: 28px; }
+@media (max-height: 490px) {
+  @container home (width > 720px) {
+    .application-recruitment { gap: 18px; }
+    .recruitment-copy h1 { font-size: 28px; }
+  }
 }
 @media (max-width: 600px) {
   .application-page { padding-top: calc(12px + var(--safe-top)); }
